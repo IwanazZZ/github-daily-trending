@@ -42,7 +42,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/index.html docs/latest.txt docs/latest.json
+          git add docs/index.html docs/notes.html docs/latest.txt docs/latest.json
           if ! git diff --cached --quiet; then
             git commit -m "chore: update daily GitHub trending digest"
             git push
