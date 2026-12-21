@@ -204,11 +204,11 @@ def render_html(
         orig_desc = item["description"]
         if zh_desc and orig_desc and zh_desc != orig_desc:
             desc_html = (
-                f'<div style="color:#1f2937;font-size:14px;line-height:1.6;margin-top:6px;">{esc(zh_desc)}</div>'
-                f'<div style="color:#9ca3af;font-size:12px;line-height:1.45;margin-top:3px;">原文：{esc(orig_desc)}</div>'
+                f'<div style="color:#0f4c81;font-size:14.5px;font-weight:600;line-height:1.6;margin-top:8px;">{esc(zh_desc)}</div>'
+                f'<div style="color:#9ca3af;font-size:12px;line-height:1.45;margin-top:4px;">原文：{esc(orig_desc)}</div>'
             )
         elif zh_desc:
-            desc_html = f'<div style="color:#1f2937;font-size:14px;line-height:1.6;margin-top:6px;">{esc(zh_desc)}</div>'
+            desc_html = f'<div style="color:#0f4c81;font-size:14.5px;font-weight:600;line-height:1.6;margin-top:8px;">{esc(zh_desc)}</div>'
         else:
             desc_html = '<div style="color:#9ca3af;font-size:13px;margin-top:6px;">（暂无简介）</div>'
         trending_rows.append(
@@ -252,11 +252,11 @@ def render_html(
         orig_desc = item["description"]
         if zh_desc and orig_desc and zh_desc != orig_desc:
             desc_html = (
-                f'<div style="color:#1f2937;font-size:14px;line-height:1.6;margin-top:6px;">{esc(zh_desc)}</div>'
-                f'<div style="color:#9ca3af;font-size:12px;line-height:1.45;margin-top:3px;">原文：{esc(orig_desc)}</div>'
+                f'<div style="color:#0f4c81;font-size:14.5px;font-weight:600;line-height:1.6;margin-top:8px;">{esc(zh_desc)}</div>'
+                f'<div style="color:#9ca3af;font-size:12px;line-height:1.45;margin-top:4px;">原文：{esc(orig_desc)}</div>'
             )
         elif zh_desc:
-            desc_html = f'<div style="color:#1f2937;font-size:14px;line-height:1.6;margin-top:6px;">{esc(zh_desc)}</div>'
+            desc_html = f'<div style="color:#0f4c81;font-size:14.5px;font-weight:600;line-height:1.6;margin-top:8px;">{esc(zh_desc)}</div>'
         else:
             desc_html = '<div style="color:#9ca3af;font-size:13px;margin-top:6px;">（暂无简介）</div>'
         ai_rows.append(
@@ -313,6 +313,97 @@ def render_html(
 </body>
 </html>
 """
+
+
+def render_notes_html(
+    date_str: str,
+    trending: list[dict],
+    trending_err: str | None,
+    ai_hot: list[dict],
+    ai_err: str | None,
+) -> str:
+    """Semantic rich HTML tuned for Apple Notes via iPhone Shortcuts ('Make Rich Text from HTML')."""
+    trending_repos = {item["repo"].lower() for item in trending}
+
+    def esc(val: str) -> str:
+        return html.escape(val or "")
+
+    blocks: list[str] = [
+        f'<h2 style="margin:0 0 6px 0;"><b>GitHub 每日热点日报（{esc(date_str)}）</b></h2>',
+        '<p style="margin:0 0 14px 0;color:#8e8e93;font-size:13px;">全站热门 Top 10 + 近 14 天高热度 AI / Agent 新星</p>',
+        '<h3 style="margin:16px 0 10px 0;color:#1d6fe2;"><b>一、GitHub 全站热门 Top 10</b></h3>',
+    ]
+
+    if trending:
+        for item in trending:
+            today_span = (
+                f' · <span style="color:#16a34a;"><b>+{esc(item["stars_today"].replace(" stars today", ""))} 今日</b></span>'
+                if item["stars_today"]
+                else ""
+            )
+            blocks.append(
+                f'<p style="margin:12px 0 3px 0;font-size:16px;">'
+                f'<b>{item["rank"]}. <a href="{esc(item["url"])}">{esc(item["repo"])}</a></b>'
+                f'<br /><span style="color:#8e8e93;font-size:13px;">{esc(item["language"])} · ★ {esc(item["stars"])}{today_span}</span>'
+                f"</p>"
+            )
+            zh_desc = item.get("description_zh") or item["description"]
+            orig_desc = item["description"]
+            if zh_desc:
+                blocks.append(
+                    f'<p style="margin:3px 0 3px 0;font-size:15px;color:#0f52ba;"><b>{esc(zh_desc)}</b></p>'
+                )
+            if orig_desc and zh_desc != orig_desc:
+                blocks.append(
+                    f'<p style="margin:0 0 10px 0;font-size:12px;color:#8e8e93;">{esc(orig_desc)}</p>'
+                )
+    elif trending_err:
+        blocks.append(f'<p style="color:#dc2626;">{esc(trending_err)}</p>')
+
+    blocks.append('<hr />')
+    blocks.append('<h3 style="margin:16px 0 10px 0;color:#7c3aed;"><b>二、近期高热度 AI / 大模型 / Agent 新星</b></h3>')
+
+    if ai_hot:
+        for idx, item in enumerate(ai_hot, 1):
+            tag = (
+                ' <span style="color:#1d6fe2;font-size:12px;"><b>[同时入选 Top 10]</b></span>'
+                if item["repo"].lower() in trending_repos
+                else ""
+            )
+            blocks.append(
+                f'<p style="margin:12px 0 3px 0;font-size:16px;">'
+                f'<b>{idx}. <a href="{esc(item["url"])}">{esc(item["repo"])}</a></b>{tag}'
+                f'<br /><span style="color:#8e8e93;font-size:13px;">{esc(item["language"])} · ★ {esc(item["stars"])} · 创建于 {esc(item["created_at"])}</span>'
+                f"</p>"
+            )
+            zh_desc = item.get("description_zh") or item["description"]
+            orig_desc = item["description"]
+            if zh_desc:
+                blocks.append(
+                    f'<p style="margin:3px 0 3px 0;font-size:15px;color:#0f52ba;"><b>{esc(zh_desc)}</b></p>'
+                )
+            if orig_desc and zh_desc != orig_desc:
+                blocks.append(
+                    f'<p style="margin:0 0 10px 0;font-size:12px;color:#8e8e93;">{esc(orig_desc)}</p>'
+                )
+    elif ai_err:
+        blocks.append(f'<p style="color:#dc2626;">{esc(ai_err)}</p>')
+
+    blocks.append(
+        '<p style="margin:16px 0 0 0;font-size:12px;color:#8e8e93;">'
+        '查看完整榜：<a href="https://github.com/trending?since=daily">GitHub Trending</a></p>'
+    )
+
+    body = "\n".join(blocks)
+    return (
+        '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n'
+        '  <meta charset="utf-8" />\n'
+        f"  <title>GitHub 每日热点日报（{esc(date_str)}）</title>\n"
+        "</head>\n"
+        '<body style="font-family:-apple-system,\'PingFang SC\',sans-serif;line-height:1.55;">\n'
+        f"{body}\n"
+        "</body>\n</html>\n"
+    )
 
 
 def render_plain_notes(
@@ -456,12 +547,14 @@ def write_static_site(
     date_str: str,
     title: str,
     html_body: str,
+    notes_html: str,
     plain_notes: str,
     trending: list[dict],
     ai_hot: list[dict],
 ) -> None:
     site_dir.mkdir(parents=True, exist_ok=True)
     (site_dir / "index.html").write_text(html_body, encoding="utf-8")
+    (site_dir / "notes.html").write_text(notes_html, encoding="utf-8")
     (site_dir / "latest.txt").write_text(plain_notes, encoding="utf-8")
     summary_names = ", ".join(item["repo"] for item in trending[:3])
     payload = {
@@ -474,7 +567,7 @@ def write_static_site(
     (site_dir / "latest.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    print(f"Wrote static feed to {site_dir} (index.html, latest.txt, latest.json).")
+    print(f"Wrote static feed to {site_dir} (index.html, notes.html, latest.txt, latest.json).")
 
 
 def send_bark(title: str, body: str, bark_url: str, target_url: str) -> None:
@@ -618,12 +711,15 @@ def main() -> int:
     plain_notes = render_plain_notes(date_str, trending, trending_err, ai_hot, ai_err)
     markdown_body = render_markdown(date_str, trending, trending_err, ai_hot, ai_err)
     html_body = render_html(date_str, trending, trending_err, ai_hot, ai_err)
+    notes_html = render_notes_html(date_str, trending, trending_err, ai_hot, ai_err)
     bark_body = render_bark_body(trending, ai_hot)
 
     print(f"Fetched {len(trending)} trending repos and {len(ai_hot)} hot AI repos for {date_str}.")
 
     if args.write_site:
-        write_static_site(Path(args.write_site), date_str, title, html_body, plain_notes, trending, ai_hot)
+        write_static_site(
+            Path(args.write_site), date_str, title, html_body, notes_html, plain_notes, trending, ai_hot
+        )
 
     if args.dry_run:
         if args.out:
