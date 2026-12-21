@@ -3,7 +3,6 @@ name: Daily GitHub Trending Push
 on:
   schedule:
     # 每天 UTC 00:55 = 北京时间 (Asia/Shanghai) 每天 08:55 AM
-    # 提前 5 分钟更新 docs/ 供 09:00 iPhone 快捷指令拉取，并同步发送已配置的邮件/手机推送
     - cron: '55 0 * * *'
   workflow_dispatch:
 
@@ -25,13 +24,19 @@ jobs:
       - name: Generate digest & push to configured channels
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # 方案 1：iPhone 自带「邮件」App（SMTP）
+          # 深度 AI 解读（推荐免费 Gemini API Key；或改用 DeepSeek / OpenAI 兼容 Key）
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          # 可选：iPhone 自带「邮件」App（SMTP）
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
-          # 可选扩展：Bark / 微信推送
+          # 可选：Bark / 微信推送
           BARK_URL: ${{ secrets.BARK_URL }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
