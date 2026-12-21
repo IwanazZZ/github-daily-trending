@@ -8,85 +8,85 @@
       "repo": "google/GNM",
       "url": "https://github.com/google/GNM",
       "language": "Python",
-      "stars": "4,721",
-      "forks": "417",
+      "stars": "4,737",
+      "forks": "418",
       "stars_today": "1,240 stars today",
       "description": "An open ecosystem of parametric human models and perception stacks, starting with GNM Head.",
-      "description_zh": "An open ecosystem of parametric human models and perception stacks, starting with GNM Head."
+      "description_zh": "一个由参数化人体模型和感知栈组成的开放生态系统，从 GNM Head 开始。"
     },
     {
       "rank": 2,
       "repo": "HiveForensics-AI/knolo-core",
       "url": "https://github.com/HiveForensics-AI/knolo-core",
       "language": "JavaScript",
-      "stars": "944",
+      "stars": "949",
       "forks": "339",
       "stars_today": "327 stars today",
       "description": "The open framework AI agents use to share knowledge with one another. Pack knowledge into a portable, verifiable Knowledge Image, pin it by digest, mount it locally over MCP, and prove what was used. Local-first, deterministic, no vector DB required.",
-      "description_zh": "The open framework AI agents use to share knowledge with one another. Pack knowledge into a portable, verifiable Knowledge Image, pin it by digest, mount it locally over MCP, and prove what was used. Local-first, deterministic, no vector DB required."
+      "description_zh": "AI 代理用于相互分享知识的开放框架。将知识打包成可移植、可验证的知识镜像，按摘要固定，通过 MCP 在本地挂载，并证明使用了哪些内容。本地优先、确定性，无需向量数据库。"
     },
     {
       "rank": 3,
       "repo": "Leonxlnx/cinetic",
       "url": "https://github.com/Leonxlnx/cinetic",
       "language": "TypeScript",
-      "stars": "7,367",
-      "forks": "481",
+      "stars": "7,393",
+      "forks": "485",
       "stars_today": "1,369 stars today",
       "description": "Cinematic launch films and motion design from code, directed by your coding agent.",
-      "description_zh": "Cinematic launch films and motion design from code, directed by your coding agent."
+      "description_zh": "由您的编码代理执导，从代码中生成电影级发布影片和动态设计。"
     },
     {
       "rank": 4,
       "repo": "ag-ui-protocol/ag-ui",
       "url": "https://github.com/ag-ui-protocol/ag-ui",
       "language": "TypeScript",
-      "stars": "23,488",
+      "stars": "23,494",
       "forks": "2,071",
       "stars_today": "57 stars today",
       "description": "AG-UI: the Agent-User Interaction Protocol. Bring Agents into Frontend Applications.",
-      "description_zh": "AG-UI: the Agent-User Interaction Protocol. Bring Agents into Frontend Applications."
+      "description_zh": "AG-UI：代理与用户交互协议。将代理引入前端应用程序。"
     },
     {
       "rank": 5,
       "repo": "1jehuang/jcode",
       "url": "https://github.com/1jehuang/jcode",
       "language": "Rust",
-      "stars": "23,175",
-      "forks": "2,736",
+      "stars": "23,184",
+      "forks": "2,737",
       "stars_today": "180 stars today",
       "description": "High performance coding agent harness written in Rust, built for heavy multi-agent dev workflows",
-      "description_zh": "High performance coding agent harness written in Rust, built for heavy multi-agent dev workflows"
+      "description_zh": "高性能编码代理工具，用 Rust 编写，专为繁重的多代理开发工作流程打造"
     },
     {
       "rank": 6,
       "repo": "antirez/ds4",
       "url": "https://github.com/antirez/ds4",
       "language": "C",
-      "stars": "25,120",
+      "stars": "25,123",
       "forks": "2,460",
       "stars_today": "202 stars today",
       "description": "DeepSeek 4 Flash and PRO local inference engine for Metal, CUDA and ROCm",
-      "description_zh": "DeepSeek 4 Flash and PRO local inference engine for Metal, CUDA and ROCm"
+      "description_zh": "适用于 Metal、CUDA 和 ROCm 的 DeepSeek 4 Flash 和 PRO 本地推理引擎"
     },
     {
       "rank": 7,
       "repo": "sickn33/agentic-awesome-skills",
       "url": "https://github.com/sickn33/agentic-awesome-skills",
       "language": "Python",
-      "stars": "52,972",
-      "forks": "7,652",
+      "stars": "52,979",
+      "forks": "7,653",
       "stars_today": "613 stars today",
       "description": "3,823+ reusable AI agent skills for Claude Code, Codex, Cursor and Gemini CLI. AAS Core adds local catalog discovery, agent-owned selection and plan preview. CLI, MCP and plugins.",
-      "description_zh": "3,823+ reusable AI agent skills for Claude Code, Codex, Cursor and Gemini CLI. AAS Core adds local catalog discovery, agent-owned selection and plan preview. CLI, MCP and plugins."
+      "description_zh": "3,823+ 项可重复使用的人工智能代理技能，适用于 Claude Code、Codex、Cursor 和 Gemini CLI。AAS Core 新增了本地目录发现、代理所有选择和计划预览功能。CLI、MCP 和插件。"
     },
     {
       "rank": 8,
       "repo": "google-research/harness2",
       "url": "https://github.com/google-research/harness2",
       "language": "Python",
-      "stars": "31,170",
-      "forks": "3,093",
+      "stars": "31,187",
+      "forks": "3,094",
       "stars_today": "352 stars today",
       "description": "",
       "description_zh": ""
@@ -96,22 +96,22 @@
       "repo": "SnailSploit/Claude-Red",
       "url": "https://github.com/SnailSploit/Claude-Red",
       "language": "Python",
-      "stars": "13,089",
+      "stars": "13,097",
       "forks": "1,852",
       "stars_today": "188 stars today",
       "description": "claude-red is a curated library of offensive security skills designed for the Claude skills system. Each skill is a structured SKILL.md file that primes Claude with expert-level methodology for a specific attack surface — from SQLi to shellcode, EDR evasion to exploit development.",
-      "description_zh": "claude-red is a curated library of offensive security skills designed for the Claude skills system. Each skill is a structured SKILL.md file that primes Claude with expert-level methodology for a specific attack surface — from SQLi to shellcode, EDR evasion to exploit development."
+      "description_zh": "claude-red 是一个精心策划的进攻性安全技能库，专为 Claude 技能系统而设计。每项技能都是一个结构化的SKILL.md文件，为Claude提供针对特定攻击面的专家级方法论——从SQL注入到shellcode，从EDR规避到漏洞利用开发。"
     },
     {
       "rank": 10,
       "repo": "fastrepl/anarlog",
       "url": "https://github.com/fastrepl/anarlog",
       "language": "Rust",
-      "stars": "11,962",
+      "stars": "11,970",
       "forks": "943",
       "stars_today": "533 stars today",
       "description": "Open-source, local-first AI notepad for private meetings. Bot-free, local SQLite, BYOK & native Rust/GPUI alternative to Granola.",
-      "description_zh": "Open-source, local-first AI notepad for private meetings. Bot-free, local SQLite, BYOK & native Rust/GPUI alternative to Granola."
+      "description_zh": "开源、本地优先的 AI 记事本，适用于私人会议。无机器人、本地 SQLite、BYOK 和原生 Rust/GPUI，是 Granola 的替代品。"
     }
   ],
   "ai_hot": [
@@ -119,8 +119,8 @@
       "repo": "walidboulanouar/freefall",
       "url": "https://github.com/walidboulanouar/freefall",
       "language": "Python",
-      "stars": "36,746",
-      "forks": "6,232",
+      "stars": "36,773",
+      "forks": "6,233",
       "created_at": "2026-12-15",
       "topics": [
         "ai-agent",
@@ -130,13 +130,13 @@
         "gemini"
       ],
       "description": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.",
-      "description_zh": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model."
+      "description_zh": "OpenAI Skydive 的首选开源替代品。说出来，就能实现。适用于 macOS 的语音 + 屏幕代理，可与任何模型配合使用。"
     },
     {
       "repo": "51bodila/all-uncensored-ai",
       "url": "https://github.com/51bodila/all-uncensored-ai",
       "language": "Python",
-      "stars": "8,280",
+      "stars": "8,282",
       "forks": "900",
       "created_at": "2026-12-10",
       "topics": [
@@ -147,25 +147,25 @@
         "local-ai"
       ],
       "description": "Your own uncensored AI on your computer or phone. One command checks your device, picks the best ranked model, installs and tunes it in Ollama. Free, offline, private.",
-      "description_zh": "Your own uncensored AI on your computer or phone. One command checks your device, picks the best ranked model, installs and tunes it in Ollama. Free, offline, private."
+      "description_zh": "您自己的不受审查的 AI，在您的电脑或手机上运行。一个命令即可检查您的设备，选择排名最高的模型，并在 Ollama 中安装和调优。免费、离线、私密。"
     },
     {
       "repo": "sai2fast/zword",
       "url": "https://github.com/sai2fast/zword",
       "language": "Rust",
-      "stars": "4,639",
-      "forks": "565",
+      "stars": "4,641",
+      "forks": "566",
       "created_at": "2026-12-07",
       "topics": [],
       "description": "The reverse engineering engine built for AI agents. Decompile whole binaries in seconds; every answer is backed by the original bytes.",
-      "description_zh": "The reverse engineering engine built for AI agents. Decompile whole binaries in seconds; every answer is backed by the original bytes."
+      "description_zh": "专为AI代理构建的反向工程引擎。在几秒钟内反编译整个二进制文件；每个答案都以原始字节为依据。"
     },
     {
       "repo": "lymvista/DeskDive",
       "url": "https://github.com/lymvista/DeskDive",
       "language": "Rust",
-      "stars": "4,619",
-      "forks": "502",
+      "stars": "4,625",
+      "forks": "504",
       "created_at": "2026-12-15",
       "topics": [
         "codex",
@@ -175,7 +175,7 @@
         "desktop-agent"
       ],
       "description": "Open-source ~10-14 MB Rust alternative to OpenAI Skydive for Linux, Windows & macOS. <6 ms capture, DeepSeek / Gemini Live / Ollama / any model + stdio MCP.",
-      "description_zh": "Open-source ~10-14 MB Rust alternative to OpenAI Skydive for Linux, Windows & macOS. <6 ms capture, DeepSeek / Gemini Live / Ollama / any model + stdio MCP."
+      "description_zh": "开源的 ~10-14 MB Rust 替代方案，可替代适用于 Linux、Windows 和 macOS 的 OpenAI Skydive。捕获时间 <6 毫秒，DeepSeek/Gemini Live/Ollama/任何模型 + stdio MCP。"
     },
     {
       "repo": "RitOnchain/awesome-free-ai-apis",
@@ -189,30 +189,13 @@
         "free-llm-api"
       ],
       "description": "Curated factory of every free AI API : 89 verified providers, 458 free models & upto 200,000 free requests a month.",
-      "description_zh": "Curated factory of every free AI API : 89 verified providers, 458 free models & upto 200,000 free requests a month."
-    },
-    {
-      "repo": "future-agi/omega",
-      "url": "https://github.com/future-agi/omega",
-      "language": "TypeScript",
-      "stars": "2,510",
-      "forks": "90",
-      "created_at": "2026-12-10",
-      "topics": [
-        "agent-framework",
-        "ai-agents",
-        "autonomous-agents",
-        "mcp",
-        "multi-agent"
-      ],
-      "description": "Next-generation open-source framework for long-running, self-improving autonomous AI agents and agent teams (Apache-2.0)",
-      "description_zh": "Next-generation open-source framework for long-running, self-improving autonomous AI agents and agent teams (Apache-2.0)"
+      "description_zh": "精心打造的各种免费AI API平台：89家经过验证的提供商、458个免费模型以及每月多达200,000次免费请求。"
     },
     {
       "repo": "Bndrwe/bob",
       "url": "https://github.com/Bndrwe/bob",
       "language": "Python",
-      "stars": "2,503",
+      "stars": "2,516",
       "forks": "217",
       "created_at": "2026-12-18",
       "topics": [
@@ -223,13 +206,30 @@
         "llm-tools"
       ],
       "description": "3D modeling, lighting and path tracing for AI agents. One 1.15 MB file, no dependencies.",
-      "description_zh": "3D modeling, lighting and path tracing for AI agents. One 1.15 MB file, no dependencies."
+      "description_zh": "面向 AI 代理的 3D 建模、光照和路径追踪。一个 1.15 MB 的文件，无依赖项。"
+    },
+    {
+      "repo": "future-agi/omega",
+      "url": "https://github.com/future-agi/omega",
+      "language": "TypeScript",
+      "stars": "2,512",
+      "forks": "90",
+      "created_at": "2026-12-10",
+      "topics": [
+        "agent-framework",
+        "ai-agents",
+        "autonomous-agents",
+        "mcp",
+        "multi-agent"
+      ],
+      "description": "Next-generation open-source framework for long-running, self-improving autonomous AI agents and agent teams (Apache-2.0)",
+      "description_zh": "新一代开源框架，适用于长期运行、自我改进的自主人工智能代理和代理团队（Apache-2.0）"
     },
     {
       "repo": "SirilLM/siri-llm",
       "url": "https://github.com/SirilLM/siri-llm",
       "language": "JavaScript",
-      "stars": "2,415",
+      "stars": "2,417",
       "forks": "289",
       "created_at": "2026-12-16",
       "topics": [],
