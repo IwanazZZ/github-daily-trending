@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Fetch daily GitHub Trending (Top 10) + recent hot AI/LLM/Agent repos and deliver via:
-- Static feed files (--write-site docs) for iPhone Shortcuts + Notes / Safari (GitHub Pages)
+"""Fetch daily GitHub Trending (Top 10) + recent hot AI/LLM/Agent repos,
+optionally enrich with deep AI Chinese editorial analysis (Gemini / OpenAI-compatible API,
+falling back cleanly to zero-key translation), and deliver via:
+- Static feed files (--write-site docs) for iPhone Shortcuts + Apple Notes / Safari (GitHub Pages)
 - Email via SMTP (iPhone Mail / iCloud / QQ / 163 / Gmail)
 - iPhone Bark (BARK_URL)
 - WeChat via PushPlus (PUSHPLUS_TOKEN) or ServerChan (SERVERCHAN_KEY)
@@ -19,6 +21,7 @@ import re
 import smtplib
 import ssl
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from email.header import Header
@@ -55,88 +58,6 @@ def has_mostly_chinese(text: str) -> bool:
         return True
     cjk = len(re.findall(r"[\u4e00-\u9fff]", text))
     return cjk >= 4 and (cjk / max(len(text), 1)) >= 0.15
-
-
-def _translate_google_gtx(text: str) -> str:
-    q = urllib.parse.quote(text)
-    url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q={q}"
-    req = urllib.request.Request(url, headers={"User-Agent": HEADERS_HTML["User-Agent"]})
-    with urllib.request.urlopen(req, timeout=8) as resp:
-        data = json.loads(resp.read().decode("utf-8", errors="replace"))
-    return "".join(seg[0] for seg in data[0] if seg and seg[0]).strip()
-
-
-def _translate_google_clients5(text: str) -> str:
-    q = urllib.parse.quote(text)
-    url = f"https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=zh-CN&q={q}"
-    req = urllib.request.Request(url, headers={"User-Agent": HEADERS_HTML["User-Agent"]})
-    with urllib.request.urlopen(req, timeout=8) as resp:
-        data = json.loads(resp.read().decode("utf-8", errors="replace"))
-    if isinstance(data, list) and data:
-        first = data[0]
-        if isinstance(first, list) and first:
-            return str(first[0]).strip()
-        if isinstance(first, str):
-            return first.strip()
-    return ""
-
-
-def _translate_mymemory(text: str) -> str:
-    # MyMemory free endpoint caps single queries at 500 bytes; trim safely if needed.
-    trimmed = text[:450].strip()
-    q = urllib.parse.quote(trimmed)
-    url = f"https://api.mymemory.translated.net/get?q={q}&langpair=en|zh-CN"
-    req = urllib.request.Request(url, headers={"User-Agent": HEADERS_HTML["User-Agent"]})
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        data = json.loads(resp.read().decode("utf-8", errors="replace"))
-    if int(data.get("responseStatus", 0) or 0) != 200:
-        raise RuntimeError(f"MyMemory status={data.get('responseStatus')}")
-    out = (data.get("responseData") or {}).get("translatedText", "").strip()
-    if not out or "MYMEMORY WARNING" in out.upper():
-        raise RuntimeError("MyMemory quota/warning")
-    return html.unescape(out)
-
-
-def enrich_chinese_descriptions(items: list[dict], enabled: bool = True) -> None:
-    providers = [
-        ("google_gtx", _translate_google_gtx),
-        ("mymemory", _translate_mymemory),
-        ("google_clients5", _translate_google_clients5),
-    ]
-    disabled_providers: set[str] = set()
-    stats: dict[str, int] = {"skipped_zh": 0, "fallback_en": 0}
-
-    for item in items:
-        orig = (item.get("description") or "").strip()
-        if not orig:
-            item["description_zh"] = ""
-            continue
-        if not enabled or has_mostly_chinese(orig):
-            item["description_zh"] = orig
-            stats["skipped_zh"] += 1
-            continue
-
-        translated = ""
-        for name, fn in providers:
-            if name in disabled_providers:
-                continue
-            try:
-                res = fn(orig)
-                if res and has_mostly_chinese(res):
-                    translated = res
-                    stats[name] = stats.get(name, 0) + 1
-                    break
-            except Exception as exc:
-                print(f"[translate] {name} failed ({exc}); switching to next provider.")
-                disabled_providers.add(name)
-
-        if translated:
-            item["description_zh"] = translated
-        else:
-            item["description_zh"] = orig
-            stats["fallback_en"] += 1
-
-    print(f"[translate] summary: {stats}")
 
 
 def fetch_github_trending(limit: int = 10) -> tuple[list[dict], str | None]:
@@ -181,6 +102,8 @@ def fetch_github_trending(limit: int = 10) -> tuple[list[dict], str | None]:
                 "forks": forks,
                 "stars_today": stars_today,
                 "description": desc,
+                "description_zh": "",
+                "highlight_zh": "",
             }
         )
         if len(items) >= limit:
@@ -223,10 +146,318 @@ def fetch_ai_hot_repos(limit: int = 8, lookback_days: int = 14) -> tuple[list[di
                 "created_at": created_date,
                 "topics": (raw.get("topics") or [])[:5],
                 "description": (raw.get("description") or "").strip(),
+                "description_zh": "",
+                "highlight_zh": "",
             }
         )
     return items, None
 
+
+# ---------------------------------------------------------------------------
+# Deep AI Editorial Commentary (Gemini API / OpenAI-compatible API)
+# ---------------------------------------------------------------------------
+
+def _build_ai_prompt(date_str: str, trending: list[dict], ai_hot: list[dict]) -> str:
+    compact_trending = [
+        {
+            "repo": i["repo"],
+            "language": i["language"],
+            "stars": i["stars"],
+            "stars_today": i["stars_today"],
+            "description": i["description"],
+        }
+        for i in trending
+    ]
+    compact_ai = [
+        {
+            "repo": i["repo"],
+            "language": i["language"],
+            "stars": i["stars"],
+            "created_at": i["created_at"],
+            "topics": i["topics"],
+            "description": i["description"],
+        }
+        for i in ai_hot
+    ]
+    payload = {"date": date_str, "trending": compact_trending, "ai_hot": compact_ai}
+    return (
+        "你是一位资深的开源技术专栏主编。请根据以下今日 GitHub 实时榜单数据，"
+        "用自然、地道、专业、不带翻译腔的简体中文撰写深度解读，并严格返回 JSON 对象（不要输出任何额外文字或 Markdown 代码块）。\n\n"
+        "JSON 字段要求：\n"
+        "{\n"
+        '  "trend_overview": "2-3 句话的今日开源趋势点评：提炼今日共同技术脉络、爆发领域与值得留意的信号",\n'
+        '  "repos": {\n'
+        '    "owner/repo": {\n'
+        '      "summary": "1-2 句流畅中文说明该项目解决什么问题、核心定位是什么（若原简介为空，可根据仓库名客观说明并注明简介缺失）",\n'
+        '      "highlight": "1 句精炼的技术亮点或适用场景分析（突出架构选型、性能优势、生态位或工程价值）"\n'
+        "    }\n"
+        "  },\n"
+        '  "editor_picks": [\n'
+        '    {"repo": "owner/repo", "reason": "1-2 句话说明为何它是今天最值得关注的项目（挑选 2 个最具潜力的项目）"}\n'
+        "  ]\n"
+        "}\n\n"
+        "要求：\n"
+        "1. repos 字典必须覆盖输入中 trending 和 ai_hot 的每一个 owner/repo 键（键名与输入完全一致）。\n"
+        "2. 严禁编造输入中没有的指标或不存在的功能。\n"
+        "3. 语言干练易扫读，避免空话套话。\n\n"
+        f"输入数据：\n{json.dumps(payload, ensure_ascii=False)}"
+    )
+
+
+def _extract_json_object(raw_text: str) -> dict:
+    text = (raw_text or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```[a-zA-Z0-9_-]*\s*", "", text)
+        text = re.sub(r"\s*```$", "", text).strip()
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        text = text[start : end + 1]
+    return json.loads(text)
+
+
+def _call_gemini(prompt: str, api_key: str) -> dict:
+    preferred = os.environ.get("GEMINI_MODEL", "").strip()
+    candidates = [m for m in [preferred, "gemini-2.5-flash", "gemini-2.0-flash"] if m]
+    seen: list[str] = []
+    for m in candidates:
+        if m not in seen:
+            seen.append(m)
+
+    last_err: Exception | None = None
+    for model in seen:
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            f"?key={urllib.parse.quote(api_key)}"
+        )
+        body = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "temperature": 0.35,
+                "responseMimeType": "application/json",
+            },
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json; charset=utf-8"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            parts = (
+                data.get("candidates", [{}])[0]
+                .get("content", {})
+                .get("parts", [])
+            )
+            text = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
+            parsed = _extract_json_object(text)
+            print(f"[ai] Deep analysis generated via Gemini ({model}).")
+            return parsed
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:300]
+            last_err = RuntimeError(f"Gemini {model} HTTP {exc.code}: {detail}")
+            print(f"[ai] {last_err}")
+        except Exception as exc:
+            last_err = exc
+            print(f"[ai] Gemini {model} failed: {exc}")
+
+    raise RuntimeError(f"All Gemini models failed: {last_err}")
+
+
+def _call_openai_compat(prompt: str, api_key: str) -> dict:
+    base_url = (os.environ.get("OPENAI_BASE_URL", "").strip() or "https://api.openai.com/v1").rstrip("/")
+    model = os.environ.get("OPENAI_MODEL", "").strip() or (
+        "deepseek-chat" if "deepseek" in base_url.lower() else "gpt-4o-mini"
+    )
+    url = f"{base_url}/chat/completions"
+    body = {
+        "model": model,
+        "temperature": 0.35,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": "你是资深开源技术主编，只输出合法 JSON 对象。"},
+            {"role": "user", "content": prompt},
+        ],
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json; charset=utf-8",
+            "Authorization": f"Bearer {api_key}",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    content = data["choices"][0]["message"]["content"]
+    parsed = _extract_json_object(content)
+    print(f"[ai] Deep analysis generated via OpenAI-compatible API ({model}).")
+    return parsed
+
+
+def enrich_with_ai(
+    date_str: str, trending: list[dict], ai_hot: list[dict]
+) -> dict:
+    """Try Gemini API or OpenAI-compatible API for deep Chinese analysis.
+
+    Returns editorial metadata: {"ai_enabled": bool, "trend_overview": str, "editor_picks": list[dict]}.
+    """
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    if not gemini_key and not openai_key:
+        return {"ai_enabled": False, "trend_overview": "", "editor_picks": []}
+
+    prompt = _build_ai_prompt(date_str, trending, ai_hot)
+    analysis: dict | None = None
+
+    if gemini_key:
+        try:
+            analysis = _call_gemini(prompt, gemini_key)
+        except Exception as exc:
+            print(f"[ai] Gemini analysis error: {exc}", file=sys.stderr)
+
+    if analysis is None and openai_key:
+        try:
+            analysis = _call_openai_compat(prompt, openai_key)
+        except Exception as exc:
+            print(f"[ai] OpenAI-compatible analysis error: {exc}", file=sys.stderr)
+
+    if not isinstance(analysis, dict):
+        return {"ai_enabled": False, "trend_overview": "", "editor_picks": []}
+
+    raw_repos = analysis.get("repos") or {}
+    repo_map: dict[str, dict] = {}
+    if isinstance(raw_repos, dict):
+        for k, v in raw_repos.items():
+            if isinstance(v, dict):
+                repo_map[k.strip().lower()] = v
+
+    for item in trending + ai_hot:
+        entry = repo_map.get(item["repo"].lower())
+        if entry:
+            summary = str(entry.get("summary") or "").strip()
+            highlight = str(entry.get("highlight") or "").strip()
+            if summary:
+                item["description_zh"] = summary
+            if highlight:
+                item["highlight_zh"] = highlight
+
+    url_by_repo = {i["repo"].lower(): i["url"] for i in trending + ai_hot}
+    picks: list[dict] = []
+    for p in analysis.get("editor_picks") or []:
+        if not isinstance(p, dict):
+            continue
+        rname = str(p.get("repo") or "").strip()
+        reason = str(p.get("reason") or "").strip()
+        if rname and reason:
+            picks.append(
+                {
+                    "repo": rname,
+                    "url": url_by_repo.get(rname.lower(), f"https://github.com/{rname}"),
+                    "reason": reason,
+                }
+            )
+
+    return {
+        "ai_enabled": True,
+        "trend_overview": str(analysis.get("trend_overview") or "").strip(),
+        "editor_picks": picks[:3],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Zero-key Fallback Translation Waterfall
+# ---------------------------------------------------------------------------
+
+def _translate_google_gtx(text: str) -> str:
+    q = urllib.parse.quote(text)
+    url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q={q}"
+    req = urllib.request.Request(url, headers={"User-Agent": HEADERS_HTML["User-Agent"]})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    return "".join(seg[0] for seg in data[0] if seg and seg[0]).strip()
+
+
+def _translate_google_clients5(text: str) -> str:
+    q = urllib.parse.quote(text)
+    url = f"https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=zh-CN&q={q}"
+    req = urllib.request.Request(url, headers={"User-Agent": HEADERS_HTML["User-Agent"]})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    if isinstance(data, list) and data:
+        first = data[0]
+        if isinstance(first, list) and first:
+            return str(first[0]).strip()
+        if isinstance(first, str):
+            return first.strip()
+    return ""
+
+
+def _translate_mymemory(text: str) -> str:
+    trimmed = text[:450].strip()
+    q = urllib.parse.quote(trimmed)
+    url = f"https://api.mymemory.translated.net/get?q={q}&langpair=en|zh-CN"
+    req = urllib.request.Request(url, headers={"User-Agent": HEADERS_HTML["User-Agent"]})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    if int(data.get("responseStatus", 0) or 0) != 200:
+        raise RuntimeError(f"MyMemory status={data.get('responseStatus')}")
+    out = (data.get("responseData") or {}).get("translatedText", "").strip()
+    if not out or "MYMEMORY WARNING" in out.upper():
+        raise RuntimeError("MyMemory quota/warning")
+    return html.unescape(out)
+
+
+def fill_missing_chinese_descriptions(items: list[dict], enabled: bool = True) -> None:
+    providers = [
+        ("google_gtx", _translate_google_gtx),
+        ("mymemory", _translate_mymemory),
+        ("google_clients5", _translate_google_clients5),
+    ]
+    disabled_providers: set[str] = set()
+    stats: dict[str, int] = {"already_done": 0, "skipped_zh": 0, "fallback_en": 0}
+
+    for item in items:
+        if item.get("description_zh"):
+            stats["already_done"] += 1
+            continue
+        orig = (item.get("description") or "").strip()
+        if not orig:
+            continue
+        if not enabled or has_mostly_chinese(orig):
+            item["description_zh"] = orig
+            stats["skipped_zh"] += 1
+            continue
+
+        translated = ""
+        for name, fn in providers:
+            if name in disabled_providers:
+                continue
+            try:
+                res = fn(orig)
+                if res and has_mostly_chinese(res):
+                    translated = res
+                    stats[name] = stats.get(name, 0) + 1
+                    break
+            except Exception as exc:
+                print(f"[translate] {name} failed ({exc}); switching to next provider.")
+                disabled_providers.add(name)
+
+        if translated:
+            item["description_zh"] = translated
+        else:
+            item["description_zh"] = orig
+            stats["fallback_en"] += 1
+
+    print(f"[translate] summary: {stats}")
+
+
+# ---------------------------------------------------------------------------
+# Renderers (HTML Email/Safari, Apple Notes HTML, Plain Text, Markdown, Bark)
+# ---------------------------------------------------------------------------
 
 def render_html(
     date_str: str,
@@ -234,11 +465,47 @@ def render_html(
     trending_err: str | None,
     ai_hot: list[dict],
     ai_err: str | None,
+    editorial: dict,
 ) -> str:
     trending_repos = {item["repo"].lower() for item in trending}
 
     def esc(val: str) -> str:
         return html.escape(val or "")
+
+    def render_desc_block(item: dict) -> str:
+        zh_desc = item.get("description_zh") or item["description"]
+        orig_desc = item["description"]
+        highlight = item.get("highlight_zh") or ""
+        parts: list[str] = []
+        if zh_desc:
+            parts.append(
+                f'<div style="color:#0f4c81;font-size:14.5px;font-weight:600;line-height:1.6;margin-top:8px;">{esc(zh_desc)}</div>'
+            )
+        else:
+            parts.append('<div style="color:#9ca3af;font-size:13px;margin-top:6px;">（暂无简介）</div>')
+        if highlight:
+            parts.append(
+                f'<div style="background:#f0f9ff;border-left:3px solid #0284c7;color:#0c4a6e;'
+                f'font-size:13px;line-height:1.55;padding:6px 10px;border-radius:0 6px 6px 0;margin-top:6px;">'
+                f'<b>技术亮点：</b>{esc(highlight)}</div>'
+            )
+        if orig_desc and zh_desc != orig_desc:
+            parts.append(
+                f'<div style="color:#9ca3af;font-size:12px;line-height:1.45;margin-top:5px;">原文：{esc(orig_desc)}</div>'
+            )
+        return "".join(parts)
+
+    trend_overview = editorial.get("trend_overview") or ""
+    overview_html = (
+        f"""
+        <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px 16px;margin-bottom:20px;">
+          <div style="font-size:13px;font-weight:700;color:#1d4ed8;margin-bottom:6px;">🧭 今日趋势点评</div>
+          <div style="font-size:14px;line-height:1.65;color:#1e3a8a;">{esc(trend_overview)}</div>
+        </div>
+        """
+        if trend_overview
+        else ""
+    )
 
     trending_rows = []
     for item in trending:
@@ -249,17 +516,6 @@ def render_html(
             if item["stars_today"]
             else ""
         )
-        zh_desc = item.get("description_zh") or item["description"]
-        orig_desc = item["description"]
-        if zh_desc and orig_desc and zh_desc != orig_desc:
-            desc_html = (
-                f'<div style="color:#0f4c81;font-size:14.5px;font-weight:600;line-height:1.6;margin-top:8px;">{esc(zh_desc)}</div>'
-                f'<div style="color:#9ca3af;font-size:12px;line-height:1.45;margin-top:4px;">原文：{esc(orig_desc)}</div>'
-            )
-        elif zh_desc:
-            desc_html = f'<div style="color:#0f4c81;font-size:14.5px;font-weight:600;line-height:1.6;margin-top:8px;">{esc(zh_desc)}</div>'
-        else:
-            desc_html = '<div style="color:#9ca3af;font-size:13px;margin-top:6px;">（暂无简介）</div>'
         trending_rows.append(
             f"""
             <div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;margin-bottom:12px;background:#ffffff;">
@@ -273,7 +529,7 @@ def render_html(
                 <span style="margin-left:10px;">⑂ {esc(item["forks"])}</span>
                 {today_badge}
               </div>
-              {desc_html}
+              {render_desc_block(item)}
             </div>
             """
         )
@@ -297,17 +553,6 @@ def render_html(
             f'font-size:11px;padding:2px 7px;border-radius:999px;margin:4px 4px 0 0;">{esc(t)}</span>'
             for t in item["topics"]
         )
-        zh_desc = item.get("description_zh") or item["description"]
-        orig_desc = item["description"]
-        if zh_desc and orig_desc and zh_desc != orig_desc:
-            desc_html = (
-                f'<div style="color:#0f4c81;font-size:14.5px;font-weight:600;line-height:1.6;margin-top:8px;">{esc(zh_desc)}</div>'
-                f'<div style="color:#9ca3af;font-size:12px;line-height:1.45;margin-top:4px;">原文：{esc(orig_desc)}</div>'
-            )
-        elif zh_desc:
-            desc_html = f'<div style="color:#0f4c81;font-size:14.5px;font-weight:600;line-height:1.6;margin-top:8px;">{esc(zh_desc)}</div>'
-        else:
-            desc_html = '<div style="color:#9ca3af;font-size:13px;margin-top:6px;">（暂无简介）</div>'
         ai_rows.append(
             f"""
             <div style="border:1px solid #ede9fe;border-radius:10px;padding:14px 16px;margin-bottom:12px;background:#faf8ff;">
@@ -321,8 +566,8 @@ def render_html(
                 <span style="margin-left:10px;">⑂ {esc(item["forks"])}</span>
                 <span style="margin-left:10px;">创建于 {esc(item["created_at"])}</span>
               </div>
-              {desc_html}
-              {f'<div style="margin-top:4px;">{topics_html}</div>' if topics_html else ''}
+              {render_desc_block(item)}
+              {f'<div style="margin-top:6px;">{topics_html}</div>' if topics_html else ''}
             </div>
             """
         )
@@ -332,6 +577,24 @@ def render_html(
         if (ai_err and not ai_rows)
         else "\n".join(ai_rows)
     )
+
+    picks = editorial.get("editor_picks") or []
+    picks_html = ""
+    if picks:
+        pick_cards = "\n".join(
+            f"""
+            <div style="border:1px solid #fde68a;border-radius:10px;padding:12px 15px;margin-bottom:10px;background:#fffbeb;">
+              <div style="font-size:15px;font-weight:700;">
+                ⭐ <a href="{esc(p["url"])}" style="color:#92400e;text-decoration:none;">{esc(p["repo"])}</a>
+              </div>
+              <div style="font-size:13.5px;line-height:1.6;color:#78350f;margin-top:5px;">{esc(p["reason"])}</div>
+            </div>
+            """
+            for p in picks
+        )
+        picks_html = f'<h2 style="font-size:17px;margin:24px 0 12px 0;color:#111827;">三、今日最值得关注（编辑推荐）</h2>{pick_cards}'
+
+    ai_badge = " · AI 深度解读版" if editorial.get("ai_enabled") else ""
 
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -343,16 +606,20 @@ def render_html(
 <body style="margin:0;padding:0;background:#f9fafb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#111827;">
   <div style="max-width:680px;margin:0 auto;padding:24px 16px;">
     <div style="background:linear-gradient(135deg,#111827 0%,#1f2937 100%);color:#ffffff;border-radius:14px;padding:22px 24px;margin-bottom:20px;">
-      <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#93c5fd;">GitHub Daily Digest</div>
+      <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#93c5fd;">GitHub Daily Digest{esc(ai_badge)}</div>
       <h1 style="margin:6px 0 0 0;font-size:22px;line-height:1.3;">GitHub 每日热点日报（{esc(date_str)}）</h1>
       <div style="margin-top:8px;font-size:13px;color:#d1d5db;">全站 Trending 日榜 Top 10 + 近 14 天高热度 AI / LLM / Agent 新星项目</div>
     </div>
+
+    {overview_html}
 
     <h2 style="font-size:17px;margin:20px 0 12px 0;color:#111827;">一、GitHub 全站热门 Top 10</h2>
     {trending_section}
 
     <h2 style="font-size:17px;margin:24px 0 12px 0;color:#111827;">二、近期高热度 AI / 大模型 / Agent 新星</h2>
     {ai_section}
+
+    {picks_html}
 
     <div style="margin-top:24px;padding-top:14px;border-top:1px solid #e5e7eb;font-size:12px;color:#9ca3af;text-align:center;">
       由 GitHub Actions 自动生成 · 数据来源：
@@ -370,24 +637,50 @@ def render_notes_html(
     trending_err: str | None,
     ai_hot: list[dict],
     ai_err: str | None,
+    editorial: dict,
 ) -> str:
-    """Semantic rich HTML tuned for Apple Notes via iPhone Shortcuts ('Make Rich Text from HTML').
-
-    Note: iOS Apple Notes intentionally normalizes custom CSS font colors to preserve Light/Dark mode
-    readability, while faithfully keeping headings, bold, italic, links, blockquotes, and spacing.
-    Visual hierarchy here relies on bold Chinese summaries + blockquote italic English + clean spacing.
-    """
+    """Semantic rich HTML tuned for Apple Notes via iPhone Shortcuts ('Make Rich Text from HTML')."""
     trending_repos = {item["repo"].lower() for item in trending}
 
     def esc(val: str) -> str:
         return html.escape(val or "")
 
+    subtitle = (
+        "AI 深度解读版 · 全站热门 Top 10 ＋ 近期 AI 新星"
+        if editorial.get("ai_enabled")
+        else "全站热门 Top 10 ＋ 近 14 天高热度 AI / Agent 新星"
+    )
+
     blocks: list[str] = [
         f"<h1><b>GitHub 每日热点日报（{esc(date_str)}）</b></h1>",
-        "<p>全站热门 Top 10 ＋ 近 14 天高热度 AI / Agent 新星</p>",
+        f"<p>{esc(subtitle)}</p>",
         "<br />",
-        "<h2><b>🔥 一、GitHub 全站热门 Top 10</b></h2>",
     ]
+
+    trend_overview = editorial.get("trend_overview") or ""
+    if trend_overview:
+        blocks.append("<h2><b>🧭 今日趋势点评</b></h2>")
+        blocks.append(f"<p><b>{esc(trend_overview)}</b></p>")
+        blocks.append("<br />")
+
+    blocks.append("<h2><b>🔥 一、GitHub 全站热门 Top 10</b></h2>")
+
+    def append_item_desc(item: dict) -> None:
+        zh_desc = item.get("description_zh") or ""
+        highlight = item.get("highlight_zh") or ""
+        orig_desc = item["description"]
+        if zh_desc and zh_desc != orig_desc:
+            blocks.append(f"<p><b>💡 {esc(zh_desc)}</b></p>")
+            if highlight:
+                blocks.append(f"<p>✨ 技术亮点：{esc(highlight)}</p>")
+            if orig_desc:
+                blocks.append(f"<blockquote><i>{esc(orig_desc)}</i></blockquote>")
+        elif orig_desc:
+            blocks.append(f"<p><b>💡 {esc(orig_desc)}</b></p>")
+            if highlight:
+                blocks.append(f"<p>✨ 技术亮点：{esc(highlight)}</p>")
+        elif highlight:
+            blocks.append(f"<p>✨ 技术亮点：{esc(highlight)}</p>")
 
     if trending:
         for item in trending:
@@ -402,14 +695,7 @@ def render_notes_html(
             blocks.append(
                 f"<p>{esc(item['language'])} · ★ {esc(item['stars'])}{today_str}</p>"
             )
-            zh_desc = item.get("description_zh") or ""
-            orig_desc = item["description"]
-            if zh_desc and zh_desc != orig_desc:
-                blocks.append(f"<p><b>💡 {esc(zh_desc)}</b></p>")
-                if orig_desc:
-                    blocks.append(f"<blockquote><i>{esc(orig_desc)}</i></blockquote>")
-            elif orig_desc:
-                blocks.append(f"<p><b>💡 {esc(orig_desc)}</b></p>")
+            append_item_desc(item)
             blocks.append("<br />")
     elif trending_err:
         blocks.append(f"<p>{esc(trending_err)}</p>")
@@ -426,17 +712,21 @@ def render_notes_html(
             blocks.append(
                 f"<p>{esc(item['language'])} · ★ {esc(item['stars'])} · 创建于 {esc(item['created_at'])}</p>"
             )
-            zh_desc = item.get("description_zh") or ""
-            orig_desc = item["description"]
-            if zh_desc and zh_desc != orig_desc:
-                blocks.append(f"<p><b>💡 {esc(zh_desc)}</b></p>")
-                if orig_desc:
-                    blocks.append(f"<blockquote><i>{esc(orig_desc)}</i></blockquote>")
-            elif orig_desc:
-                blocks.append(f"<p><b>💡 {esc(orig_desc)}</b></p>")
+            append_item_desc(item)
             blocks.append("<br />")
     elif ai_err:
         blocks.append(f"<p>{esc(ai_err)}</p>")
+
+    picks = editorial.get("editor_picks") or []
+    if picks:
+        blocks.append("<hr />")
+        blocks.append("<h2><b>⭐ 三、今日最值得关注</b></h2>")
+        for idx, p in enumerate(picks, 1):
+            blocks.append(
+                f'<h3><b>{idx}. <a href="{esc(p["url"])}">{esc(p["repo"])}</a></b></h3>'
+            )
+            blocks.append(f"<p><b>{esc(p['reason'])}</b></p>")
+            blocks.append("<br />")
 
     blocks.append(
         '<p>完整榜单：<a href="https://github.com/trending?since=daily">GitHub Trending</a></p>'
@@ -460,15 +750,15 @@ def render_plain_notes(
     trending_err: str | None,
     ai_hot: list[dict],
     ai_err: str | None,
+    editorial: dict,
 ) -> str:
-    """Clean plain text formatted specifically for Apple Notes & iPhone Shortcuts."""
     trending_repos = {item["repo"].lower() for item in trending}
-    lines = [
-        f"GitHub 每日热点日报（{date_str}）",
-        "",
-        "一、GitHub 全站热门 Top 10",
-        "",
-    ]
+    lines = [f"GitHub 每日热点日报（{date_str}）", ""]
+
+    if editorial.get("trend_overview"):
+        lines.extend(["【今日趋势点评】", editorial["trend_overview"], ""])
+
+    lines.extend(["一、GitHub 全站热门 Top 10", ""])
     if trending:
         for item in trending:
             today = (
@@ -480,6 +770,8 @@ def render_plain_notes(
             zh_desc = item.get("description_zh") or item["description"]
             if zh_desc:
                 lines.append(f"   中文简介：{zh_desc}")
+            if item.get("highlight_zh"):
+                lines.append(f"   技术亮点：{item['highlight_zh']}")
             if item["description"] and zh_desc != item["description"]:
                 lines.append(f"   英文原文：{item['description']}")
             lines.append(f"   {item['url']}")
@@ -497,12 +789,22 @@ def render_plain_notes(
             zh_desc = item.get("description_zh") or item["description"]
             if zh_desc:
                 lines.append(f"   中文简介：{zh_desc}")
+            if item.get("highlight_zh"):
+                lines.append(f"   技术亮点：{item['highlight_zh']}")
             if item["description"] and zh_desc != item["description"]:
                 lines.append(f"   英文原文：{item['description']}")
             lines.append(f"   {item['url']}")
             lines.append("")
     elif ai_err:
         lines.extend([ai_err, ""])
+
+    picks = editorial.get("editor_picks") or []
+    if picks:
+        lines.extend(["三、今日最值得关注", ""])
+        for idx, p in enumerate(picks, 1):
+            lines.append(f"{idx}. {p['repo']} — {p['reason']}")
+            lines.append(f"   {p['url']}")
+            lines.append("")
 
     lines.append("完整榜单：https://github.com/trending?since=daily")
     return "\n".join(lines).strip() + "\n"
@@ -514,9 +816,15 @@ def render_markdown(
     trending_err: str | None,
     ai_hot: list[dict],
     ai_err: str | None,
+    editorial: dict,
 ) -> str:
     trending_repos = {item["repo"].lower() for item in trending}
-    lines = [f"# GitHub 每日热点日报（{date_str}）", "", "## 一、GitHub 全站热门 Top 10", ""]
+    lines = [f"# GitHub 每日热点日报（{date_str}）", ""]
+
+    if editorial.get("trend_overview"):
+        lines.extend([f"> **今日趋势点评**：{editorial['trend_overview']}", ""])
+
+    lines.extend(["## 一、GitHub 全站热门 Top 10", ""])
     if trending:
         for item in trending:
             today = (
@@ -530,6 +838,8 @@ def render_markdown(
             zh_desc = item.get("description_zh") or item["description"]
             if zh_desc:
                 lines.append(f"   {zh_desc}")
+            if item.get("highlight_zh"):
+                lines.append(f"   *技术亮点*：{item['highlight_zh']}")
             lines.append("")
     elif trending_err:
         lines.extend([trending_err, ""])
@@ -544,17 +854,30 @@ def render_markdown(
             zh_desc = item.get("description_zh") or item["description"]
             if zh_desc:
                 lines.append(f"   {zh_desc}")
+            if item.get("highlight_zh"):
+                lines.append(f"   *技术亮点*：{item['highlight_zh']}")
             lines.append("")
     elif ai_err:
         lines.extend([ai_err, ""])
+
+    picks = editorial.get("editor_picks") or []
+    if picks:
+        lines.extend(["## 三、今日最值得关注", ""])
+        for p in picks:
+            lines.append(f"- **[{p['repo']}]({p['url']})**：{p['reason']}")
+        lines.append("")
 
     lines.append("查看完整榜：[GitHub Trending](https://github.com/trending?since=daily)")
     return "\n".join(lines)
 
 
-def render_bark_body(trending: list[dict], ai_hot: list[dict], max_bytes: int = 2800) -> str:
-    """Compact digest safely under Apple APNs 4KB UTF-8 payload limit."""
-    lines: list[str] = ["【全站 Top 10】"]
+def render_bark_body(trending: list[dict], ai_hot: list[dict], editorial: dict, max_bytes: int = 2800) -> str:
+    lines: list[str] = []
+    if editorial.get("trend_overview"):
+        lines.append(f"【今日趋势】{truncate_text(editorial['trend_overview'], 90)}")
+        lines.append("")
+
+    lines.append("【全站 Top 10】")
     for item in trending[:10]:
         today = (
             f" (+{item['stars_today'].replace(' stars today', '')})"
@@ -599,6 +922,7 @@ def write_static_site(
     plain_notes: str,
     trending: list[dict],
     ai_hot: list[dict],
+    editorial: dict,
 ) -> None:
     site_dir.mkdir(parents=True, exist_ok=True)
     (site_dir / "index.html").write_text(html_body, encoding="utf-8")
@@ -608,6 +932,9 @@ def write_static_site(
     payload = {
         "date": date_str,
         "title": title,
+        "ai_enabled": editorial.get("ai_enabled", False),
+        "trend_overview": editorial.get("trend_overview", ""),
+        "editor_picks": editorial.get("editor_picks", []),
         "summary": f"Top 3: {summary_names}" if summary_names else title,
         "trending": trending,
         "ai_hot": ai_hot,
@@ -727,19 +1054,19 @@ def send_email(subject: str, text_body: str, html_body: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Fetch daily GitHub trending projects and deliver to iPhone Mail / Shortcuts / Bark / WeChat."
+        description="Fetch daily GitHub trending projects with optional AI deep analysis and push."
     )
     parser.add_argument("--dry-run", action="store_true", help="Fetch and render digest without sending pushes.")
     parser.add_argument("--out", default="", help="Optional HTML output path when using --dry-run.")
     parser.add_argument(
         "--write-site",
         default="",
-        help="Optional directory (e.g. docs) to write index.html, latest.txt, and latest.json for GitHub Pages / iPhone Shortcuts.",
+        help="Optional directory (e.g. docs) to write index.html, notes.html, latest.txt, and latest.json.",
     )
     parser.add_argument(
         "--allow-no-push",
         action="store_true",
-        help="Exit 0 even if no external push secret (SMTP/Bark/WeChat) is configured (useful when only publishing static site for iPhone Shortcuts).",
+        help="Exit 0 even if no external push secret is configured (for GitHub Pages / iPhone Shortcuts).",
     )
     args = parser.parse_args()
 
@@ -751,22 +1078,34 @@ def main() -> int:
         print(f"Failed to fetch both sources: trending={trending_err}; ai_hot={ai_err}", file=sys.stderr)
         return 1
 
+    editorial = enrich_with_ai(date_str, trending, ai_hot)
+
     enable_zh = os.environ.get("TRANSLATE_ZH", "1").strip().lower() not in ("0", "false", "no")
-    enrich_chinese_descriptions(trending, enabled=enable_zh)
-    enrich_chinese_descriptions(ai_hot, enabled=enable_zh)
+    fill_missing_chinese_descriptions(trending + ai_hot, enabled=enable_zh)
 
     title = f"GitHub 每日热点日报（{date_str}）"
-    plain_notes = render_plain_notes(date_str, trending, trending_err, ai_hot, ai_err)
-    markdown_body = render_markdown(date_str, trending, trending_err, ai_hot, ai_err)
-    html_body = render_html(date_str, trending, trending_err, ai_hot, ai_err)
-    notes_html = render_notes_html(date_str, trending, trending_err, ai_hot, ai_err)
-    bark_body = render_bark_body(trending, ai_hot)
+    plain_notes = render_plain_notes(date_str, trending, trending_err, ai_hot, ai_err, editorial)
+    markdown_body = render_markdown(date_str, trending, trending_err, ai_hot, ai_err, editorial)
+    html_body = render_html(date_str, trending, trending_err, ai_hot, ai_err, editorial)
+    notes_html = render_notes_html(date_str, trending, trending_err, ai_hot, ai_err, editorial)
+    bark_body = render_bark_body(trending, ai_hot, editorial)
 
-    print(f"Fetched {len(trending)} trending repos and {len(ai_hot)} hot AI repos for {date_str}.")
+    print(
+        f"Fetched {len(trending)} trending repos and {len(ai_hot)} hot AI repos for {date_str} "
+        f"(ai_enabled={editorial.get('ai_enabled')})."
+    )
 
     if args.write_site:
         write_static_site(
-            Path(args.write_site), date_str, title, html_body, notes_html, plain_notes, trending, ai_hot
+            Path(args.write_site),
+            date_str,
+            title,
+            html_body,
+            notes_html,
+            plain_notes,
+            trending,
+            ai_hot,
+            editorial,
         )
 
     if args.dry_run:
@@ -787,10 +1126,7 @@ def main() -> int:
             print("No push secrets configured; static site updated for iPhone Shortcuts / Safari.")
             return 0
         print(
-            "未配置任何推送渠道！请在 GitHub Secrets 中至少配置以下之一，或启用 GitHub Pages 配合 iPhone 快捷指令：\n"
-            "  - SMTP_HOST + SMTP_USER + SMTP_PASS（iPhone 自带邮件 / 任意邮箱）\n"
-            "  - BARK_URL（iPhone Bark 原生推送）\n"
-            "  - PUSHPLUS_TOKEN / SERVERCHAN_KEY（微信推送）",
+            "未配置任何推送渠道！请在 GitHub Secrets 中至少配置以下之一，或启用 GitHub Pages 配合 iPhone 快捷指令。",
             file=sys.stderr,
         )
         return 1
