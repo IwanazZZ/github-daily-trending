@@ -57,37 +57,86 @@ def has_mostly_chinese(text: str) -> bool:
     return cjk >= 4 and (cjk / max(len(text), 1)) >= 0.15
 
 
-def translate_to_zh(text: str) -> str:
-    """Zero-key automatic Chinese translation with graceful fallback."""
-    text = (text or "").strip()
-    if not text or has_mostly_chinese(text):
-        return text
-    try:
-        q = urllib.parse.quote(text)
-        url = (
-            "https://translate.googleapis.com/translate_a/single"
-            f"?client=gtx&sl=auto&tl=zh-CN&dt=t&q={q}"
-        )
-        req = urllib.request.Request(url, headers={"User-Agent": HEADERS_HTML["User-Agent"]})
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            data = json.loads(resp.read().decode("utf-8", errors="replace"))
-        translated = "".join(seg[0] for seg in data[0] if seg and seg[0]).strip()
-        return translated or text
-    except Exception:
-        return text
+def _translate_google_gtx(text: str) -> str:
+    q = urllib.parse.quote(text)
+    url = f"https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q={q}"
+    req = urllib.request.Request(url, headers={"User-Agent": HEADERS_HTML["User-Agent"]})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    return "".join(seg[0] for seg in data[0] if seg and seg[0]).strip()
+
+
+def _translate_google_clients5(text: str) -> str:
+    q = urllib.parse.quote(text)
+    url = f"https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=zh-CN&q={q}"
+    req = urllib.request.Request(url, headers={"User-Agent": HEADERS_HTML["User-Agent"]})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    if isinstance(data, list) and data:
+        first = data[0]
+        if isinstance(first, list) and first:
+            return str(first[0]).strip()
+        if isinstance(first, str):
+            return first.strip()
+    return ""
+
+
+def _translate_mymemory(text: str) -> str:
+    # MyMemory free endpoint caps single queries at 500 bytes; trim safely if needed.
+    trimmed = text[:450].strip()
+    q = urllib.parse.quote(trimmed)
+    url = f"https://api.mymemory.translated.net/get?q={q}&langpair=en|zh-CN"
+    req = urllib.request.Request(url, headers={"User-Agent": HEADERS_HTML["User-Agent"]})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    if int(data.get("responseStatus", 0) or 0) != 200:
+        raise RuntimeError(f"MyMemory status={data.get('responseStatus')}")
+    out = (data.get("responseData") or {}).get("translatedText", "").strip()
+    if not out or "MYMEMORY WARNING" in out.upper():
+        raise RuntimeError("MyMemory quota/warning")
+    return html.unescape(out)
 
 
 def enrich_chinese_descriptions(items: list[dict], enabled: bool = True) -> None:
+    providers = [
+        ("google_gtx", _translate_google_gtx),
+        ("mymemory", _translate_mymemory),
+        ("google_clients5", _translate_google_clients5),
+    ]
+    disabled_providers: set[str] = set()
+    stats: dict[str, int] = {"skipped_zh": 0, "fallback_en": 0}
+
     for item in items:
         orig = (item.get("description") or "").strip()
         if not orig:
             item["description_zh"] = ""
             continue
-        if enabled:
-            zh = translate_to_zh(orig)
-            item["description_zh"] = zh
+        if not enabled or has_mostly_chinese(orig):
+            item["description_zh"] = orig
+            stats["skipped_zh"] += 1
+            continue
+
+        translated = ""
+        for name, fn in providers:
+            if name in disabled_providers:
+                continue
+            try:
+                res = fn(orig)
+                if res and has_mostly_chinese(res):
+                    translated = res
+                    stats[name] = stats.get(name, 0) + 1
+                    break
+            except Exception as exc:
+                print(f"[translate] {name} failed ({exc}); switching to next provider.")
+                disabled_providers.add(name)
+
+        if translated:
+            item["description_zh"] = translated
         else:
             item["description_zh"] = orig
+            stats["fallback_en"] += 1
+
+    print(f"[translate] summary: {stats}")
 
 
 def fetch_github_trending(limit: int = 10) -> tuple[list[dict], str | None]:
@@ -322,76 +371,75 @@ def render_notes_html(
     ai_hot: list[dict],
     ai_err: str | None,
 ) -> str:
-    """Semantic rich HTML tuned for Apple Notes via iPhone Shortcuts ('Make Rich Text from HTML')."""
+    """Semantic rich HTML tuned for Apple Notes via iPhone Shortcuts ('Make Rich Text from HTML').
+
+    Note: iOS Apple Notes intentionally normalizes custom CSS font colors to preserve Light/Dark mode
+    readability, while faithfully keeping headings, bold, italic, links, blockquotes, and spacing.
+    Visual hierarchy here relies on bold Chinese summaries + blockquote italic English + clean spacing.
+    """
     trending_repos = {item["repo"].lower() for item in trending}
 
     def esc(val: str) -> str:
         return html.escape(val or "")
 
     blocks: list[str] = [
-        f'<h2 style="margin:0 0 6px 0;"><b>GitHub 每日热点日报（{esc(date_str)}）</b></h2>',
-        '<p style="margin:0 0 14px 0;color:#8e8e93;font-size:13px;">全站热门 Top 10 + 近 14 天高热度 AI / Agent 新星</p>',
-        '<h3 style="margin:16px 0 10px 0;color:#1d6fe2;"><b>一、GitHub 全站热门 Top 10</b></h3>',
+        f"<h1><b>GitHub 每日热点日报（{esc(date_str)}）</b></h1>",
+        "<p>全站热门 Top 10 ＋ 近 14 天高热度 AI / Agent 新星</p>",
+        "<br />",
+        "<h2><b>🔥 一、GitHub 全站热门 Top 10</b></h2>",
     ]
 
     if trending:
         for item in trending:
-            today_span = (
-                f' · <span style="color:#16a34a;"><b>+{esc(item["stars_today"].replace(" stars today", ""))} 今日</b></span>'
+            today_str = (
+                f" · 今日 +{esc(item['stars_today'].replace(' stars today', ''))}"
                 if item["stars_today"]
                 else ""
             )
             blocks.append(
-                f'<p style="margin:12px 0 3px 0;font-size:16px;">'
-                f'<b>{item["rank"]}. <a href="{esc(item["url"])}">{esc(item["repo"])}</a></b>'
-                f'<br /><span style="color:#8e8e93;font-size:13px;">{esc(item["language"])} · ★ {esc(item["stars"])}{today_span}</span>'
-                f"</p>"
+                f'<h3><b>{item["rank"]}. <a href="{esc(item["url"])}">{esc(item["repo"])}</a></b></h3>'
             )
-            zh_desc = item.get("description_zh") or item["description"]
+            blocks.append(
+                f"<p>{esc(item['language'])} · ★ {esc(item['stars'])}{today_str}</p>"
+            )
+            zh_desc = item.get("description_zh") or ""
             orig_desc = item["description"]
-            if zh_desc:
-                blocks.append(
-                    f'<p style="margin:3px 0 3px 0;font-size:15px;color:#0f52ba;"><b>{esc(zh_desc)}</b></p>'
-                )
-            if orig_desc and zh_desc != orig_desc:
-                blocks.append(
-                    f'<p style="margin:0 0 10px 0;font-size:12px;color:#8e8e93;">{esc(orig_desc)}</p>'
-                )
+            if zh_desc and zh_desc != orig_desc:
+                blocks.append(f"<p><b>💡 {esc(zh_desc)}</b></p>")
+                if orig_desc:
+                    blocks.append(f"<blockquote><i>{esc(orig_desc)}</i></blockquote>")
+            elif orig_desc:
+                blocks.append(f"<p><b>💡 {esc(orig_desc)}</b></p>")
+            blocks.append("<br />")
     elif trending_err:
-        blocks.append(f'<p style="color:#dc2626;">{esc(trending_err)}</p>')
+        blocks.append(f"<p>{esc(trending_err)}</p>")
 
-    blocks.append('<hr />')
-    blocks.append('<h3 style="margin:16px 0 10px 0;color:#7c3aed;"><b>二、近期高热度 AI / 大模型 / Agent 新星</b></h3>')
+    blocks.append("<hr />")
+    blocks.append("<h2><b>🤖 二、近期高热度 AI / 大模型 / Agent 新星</b></h2>")
 
     if ai_hot:
         for idx, item in enumerate(ai_hot, 1):
-            tag = (
-                ' <span style="color:#1d6fe2;font-size:12px;"><b>[同时入选 Top 10]</b></span>'
-                if item["repo"].lower() in trending_repos
-                else ""
+            tag = " [同时入选 Top 10]" if item["repo"].lower() in trending_repos else ""
+            blocks.append(
+                f'<h3><b>{idx}. <a href="{esc(item["url"])}">{esc(item["repo"])}</a>{tag}</b></h3>'
             )
             blocks.append(
-                f'<p style="margin:12px 0 3px 0;font-size:16px;">'
-                f'<b>{idx}. <a href="{esc(item["url"])}">{esc(item["repo"])}</a></b>{tag}'
-                f'<br /><span style="color:#8e8e93;font-size:13px;">{esc(item["language"])} · ★ {esc(item["stars"])} · 创建于 {esc(item["created_at"])}</span>'
-                f"</p>"
+                f"<p>{esc(item['language'])} · ★ {esc(item['stars'])} · 创建于 {esc(item['created_at'])}</p>"
             )
-            zh_desc = item.get("description_zh") or item["description"]
+            zh_desc = item.get("description_zh") or ""
             orig_desc = item["description"]
-            if zh_desc:
-                blocks.append(
-                    f'<p style="margin:3px 0 3px 0;font-size:15px;color:#0f52ba;"><b>{esc(zh_desc)}</b></p>'
-                )
-            if orig_desc and zh_desc != orig_desc:
-                blocks.append(
-                    f'<p style="margin:0 0 10px 0;font-size:12px;color:#8e8e93;">{esc(orig_desc)}</p>'
-                )
+            if zh_desc and zh_desc != orig_desc:
+                blocks.append(f"<p><b>💡 {esc(zh_desc)}</b></p>")
+                if orig_desc:
+                    blocks.append(f"<blockquote><i>{esc(orig_desc)}</i></blockquote>")
+            elif orig_desc:
+                blocks.append(f"<p><b>💡 {esc(orig_desc)}</b></p>")
+            blocks.append("<br />")
     elif ai_err:
-        blocks.append(f'<p style="color:#dc2626;">{esc(ai_err)}</p>')
+        blocks.append(f"<p>{esc(ai_err)}</p>")
 
     blocks.append(
-        '<p style="margin:16px 0 0 0;font-size:12px;color:#8e8e93;">'
-        '查看完整榜：<a href="https://github.com/trending?since=daily">GitHub Trending</a></p>'
+        '<p>完整榜单：<a href="https://github.com/trending?since=daily">GitHub Trending</a></p>'
     )
 
     body = "\n".join(blocks)
@@ -400,7 +448,7 @@ def render_notes_html(
         '  <meta charset="utf-8" />\n'
         f"  <title>GitHub 每日热点日报（{esc(date_str)}）</title>\n"
         "</head>\n"
-        '<body style="font-family:-apple-system,\'PingFang SC\',sans-serif;line-height:1.55;">\n'
+        '<body style="font-family:-apple-system,\'PingFang SC\',sans-serif;line-height:1.6;">\n'
         f"{body}\n"
         "</body>\n</html>\n"
     )
