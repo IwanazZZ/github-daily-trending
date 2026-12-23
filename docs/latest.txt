@@ -1,96 +1,94 @@
-GitHub 每日热点日报（2026-12-22）
+GitHub 每日热点日报（2026-12-23）
 
 一、GitHub 全站热门 Top 10
 
-1. sickn33/agentic-awesome-skills（Python｜★ 53,724｜今日 +753）
-   中文简介：超过 3,899 个可重复使用的 AI 代理技能，适用于 Claude Code、Codex、Cursor 和 Gemini CLI。 AAS Core 添加了本地目录发现、代理拥有的选择和计划预览。 CLI、MCP 和插件。
-   英文原文：3,899+ reusable AI agent skills for Claude Code, Codex, Cursor and Gemini CLI. AAS Core adds local catalog discovery, agent-owned selection and plan preview. CLI, MCP and plugins.
-   https://github.com/sickn33/agentic-awesome-skills
+1. NVIDIA/NOCA（Python｜★ 9,486｜今日 +2,518）
+   中文简介：NVIDIA Open Computer Agent (NOCA)：一种计算机使用代理和 CLI，用于隔离目标机器上的桌面、浏览器和终端工作流。
+   英文原文：NVIDIA Open Computer Agent (NOCA): a computer-use agent and CLI for desktop, browser, and terminal workflows on isolated target machines.
+   https://github.com/NVIDIA/NOCA
 
-2. Leonxlnx/cinetic（TypeScript｜★ 9,433｜今日 +1,926）
-   中文简介：在您的编码代理的指导下，通过代码进行电影放映和动作设计。
-   英文原文：Cinematic launch films and motion design from code, directed by your coding agent.
-   https://github.com/Leonxlnx/cinetic
-
-3. google/GNM（Python｜★ 7,266｜今日 +1,839）
-   中文简介：从 GNM Head 开始，参数化人体模型和感知堆栈的开放生态系统。
+2. google/GNM（Python｜★ 8,480｜今日 +2,312）
+   中文简介：一个由参数化人体模型和感知栈组成的开放生态系统，从 GNM Head 开始。
    英文原文：An open ecosystem of parametric human models and perception stacks, starting with GNM Head.
    https://github.com/google/GNM
 
-4. openhackai/OpenHack（TypeScript｜★ 4,376｜今日 +1,134）
-   中文简介：#1 开源渗透测试工具
-   英文原文：The #1 Open Source Pentest Harness
-   https://github.com/openhackai/OpenHack
+3. deepseek-ai/3FS（C++｜★ 12,280｜今日 +568）
+   中文简介：一款高性能分布式文件系统，旨在应对人工智能训练和推理工作负载的挑战。
+   英文原文：A high-performance distributed file system designed to address the challenges of AI training and inference workloads.
+   https://github.com/deepseek-ai/3FS
 
-5. debpalash/VoiceStudio（Python｜★ 133,600｜今日 +1,640）
-   中文简介：VoiceStudio 是 ElevenLabs 的开源、完全本地化替代方案 — 提供 646 种语言的语音克隆、语音设计、视频配音、听写、转录和有声读物创建。
-   英文原文：VoiceStudio is the open-source, fully-local ElevenLabs alternative — voice cloning, voice design, video dubbing, dictation, transcription & audiobook creation in 646 languages.
-   https://github.com/debpalash/VoiceStudio
+4. google/skills（Python｜★ 26,849｜今日 +117）
+   中文简介：适用于 Google 产品和技术的客服代表技能
+   英文原文：Agent Skills for Google products and technologies
+   https://github.com/google/skills
 
-6. fastrepl/anarlog（Rust｜★ 12,783｜今日 +793）
-   中文简介：用于私人会议的开源、本地优先的人工智能记事本。无机器人、本地 SQLite、BYOK 和原生 Rust/GPUI 替代格兰诺拉麦片。
-   英文原文：Open-source, local-first AI notepad for private meetings. Bot-free, local SQLite, BYOK & native Rust/GPUI alternative to Granola.
-   https://github.com/fastrepl/anarlog
+5. sickn33/agentic-awesome-skills（Python｜★ 54,342｜今日 +828）
+   中文简介：超过 3,913 项适用于 Claude Code、Codex、Cursor 和 Gemini CLI 的可重复使用 AI 代理技能。AAS Core 新增了本地目录发现、代理自有选择和计划预览功能。CLI、MCP 和插件。
+   英文原文：3,913+ reusable AI agent skills for Claude Code, Codex, Cursor and Gemini CLI. AAS Core adds local catalog discovery, agent-owned selection and plan preview. CLI, MCP and plugins.
+   https://github.com/sickn33/agentic-awesome-skills
 
-7. HKUDS/Vibe-Trading（Python｜★ 41,932｜今日 +311）
+6. HKUDS/Vibe-Trading（Python｜★ 42,649｜今日 +838）
    中文简介：“Vibe-Trading：您的个人交易代理”
    英文原文："Vibe-Trading: Your Personal Trading Agent"
    https://github.com/HKUDS/Vibe-Trading
 
-8. NVIDIA/garak（Python｜★ 12,104｜今日 +678）
-   中文简介：LLM漏洞扫描器
+7. NVIDIA/garak（Python｜★ 12,644｜今日 +1,025）
+   中文简介：LLM 漏洞扫描器
    英文原文：the LLM vulnerability scanner
    https://github.com/NVIDIA/garak
 
-9. scenario-labs/skills（Python｜★ 5,851｜今日 +115）
-   中文简介：从任何 AI 代理处获取可立即投入生产的图像、视频、音频和 3D：通过场景 MCP 以及驱动 Blender、Maya、ZBrush、Unreal 和 Unity 的专家团队，选择正确的模型、购买前定价并保持角色和品牌一致的技能。
-   英文原文：Get production-ready images, video, audio, and 3D from any AI agent: skills that pick the right model, price before spending, and keep characters and brands consistent through the Scenario MCP, plus expert teams that drive Blender, Maya, ZBrush, Unreal, and Unity.
-   https://github.com/scenario-labs/skills
+8. google-research/harness2（Python｜★ 32,632｜今日 +510）
+   https://github.com/google-research/harness2
 
-10. affaan-m/ECC（JavaScript｜★ 326,450｜今日 +616）
-   中文简介：代理利用性能优化系统。 Claude Code、Codex、Opencode、Cursor 等的技能、直觉、记忆、安全性和研究优先的开发。
-   英文原文：The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond.
-   https://github.com/affaan-m/ECC
+9. alibaba/open-code-review（Go｜★ 60,119｜今日 +63）
+   中文简介：安全、快速、高效，经阿里巴巴规模的实战检验。混合架构代码审查工具：确定性管道 + LLM 代理、精确的行级注释、内置多语言规则集（NPE、线程安全、XSS、SQL 注入），兼容 OpenAI 和 Anthropic。
+   英文原文：Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.
+   https://github.com/alibaba/open-code-review
+
+10. openhackai/OpenHack（TypeScript｜★ 5,208｜今日 +1,089）
+   中文简介：排名第一的开源渗透测试工具
+   英文原文：The #1 Open Source Pentest Harness
+   https://github.com/openhackai/OpenHack
 
 二、近期高热度 AI / 大模型 / Agent 新星
 
-1. walidboulanouar/freefall（Python｜★ 39,009｜2026-12-15）
-   中文简介：OpenAI Skydive 的排名第一的开源替代品。说话，咔哒一声。适用于 macOS 的语音 + 屏幕代理，适用于任何型号。
+1. walidboulanouar/freefall（Python｜★ 40,620｜2026-12-15）
+   中文简介：OpenAI Skydive 的首选开源替代品。说出来，就能实现。适用于 macOS 的语音 + 屏幕代理，可与任何模型配合使用。
    英文原文：The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.
    https://github.com/walidboulanouar/freefall
 
-2. 51bodila/all-uncensored-ai（Python｜★ 8,362｜2026-12-10）
-   中文简介：您的计算机或手机上的未经审查的人工智能。一个命令会检查您的设备，选择排名最高的型号，然后在 Ollama 中安装和调整它。免费、离线、私密。
+2. 51bodila/all-uncensored-ai（Python｜★ 8,435｜2026-12-10）
+   中文简介：您自己的不受审查的 AI，在您的电脑或手机上运行。一条命令即可检查您的设备，选择排名最高的模型，并在Ollama中安装和调优。免费、离线、私密。
    英文原文：Your own uncensored AI on your computer or phone. One command checks your device, picks the best ranked model, installs and tunes it in Ollama. Free, offline, private.
    https://github.com/51bodila/all-uncensored-ai
 
-3. lymvista/DeskDive（Rust｜★ 5,053｜2026-12-15）
-   中文简介：适用于 Linux、Windows 和 macOS 的 OpenAI Skydive 开源约 10-14 MB Rust 替代品。 <6 毫秒捕获，DeepSeek / Gemini Live / Ollama / 任何型号 + stdio MCP。
+3. lymvista/DeskDive（Rust｜★ 5,551｜2026-12-15）
+   中文简介：开源的 ~10-14 MB Rust 替代方案，可替代适用于 Linux、Windows 和 macOS 的 OpenAI Skydive。捕获时间 <6 毫秒，DeepSeek/Gemini Live/Ollama/任何模型 + stdio MCP。
    英文原文：Open-source ~10-14 MB Rust alternative to OpenAI Skydive for Linux, Windows & macOS. <6 ms capture, DeepSeek / Gemini Live / Ollama / any model + stdio MCP.
    https://github.com/lymvista/DeskDive
 
-4. RitOnchain/awesome-free-ai-apis（Python｜★ 3,338｜2026-12-10）
-   中文简介：每个免费 AI API 的精选工厂：89 个经过验证的提供商、458 个免费模型以及每月多达 200,000 个免费请求。
+4. RitOnchain/awesome-free-ai-apis（Python｜★ 3,363｜2026-12-10）
+   中文简介：精心策划的各种免费 AI API 平台：89 家经过验证的提供商、458 个免费模型以及每月多达 20 万次免费请求。
    英文原文：Curated factory of every free AI API : 89 verified providers, 458 free models & upto 200,000 free requests a month.
    https://github.com/RitOnchain/awesome-free-ai-apis
 
-5. Bndrwe/bob（Python｜★ 2,898｜2026-12-18）
-   中文简介：AI 代理的 3D 建模、照明和路径追踪。在 31 个基准零件上平均比 Blender 快 194 倍。 1 个 1.11 MB 文件，无依赖项。
-   英文原文：3D modeling, lighting and path tracing for AI agents. 194x faster than Blender on average across 31 benchmark parts. One 1.11 MB file, no dependencies.
+5. Bndrwe/bob（Python｜★ 3,197｜2026-12-18）
+   中文简介：一款面向 AI 代理的 3D 建模、光照和渲染引擎。一个 1.16 MB 的文件，无依赖项。
+   英文原文：A 3D modeling, lighting and rendering engine for AI agents. One 1.16 MB file, no dependencies.
    https://github.com/Bndrwe/bob
 
-6. future-agi/omega（TypeScript｜★ 2,686｜2026-12-10）
-   中文简介：用于长期运行、自我改进的自主 AI 代理和代理团队的下一代开源框架 (Apache-2.0)
+6. future-agi/omega（TypeScript｜★ 2,865｜2026-12-10）
+   中文简介：下一代开源框架，适用于长期运行、自我改进的自主人工智能代理和代理团队（Apache-2.0）
    英文原文：Next-generation open-source framework for long-running, self-improving autonomous AI agents and agent teams (Apache-2.0)
    https://github.com/future-agi/omega
 
-7. SirilLM/siri-llm（JavaScript｜★ 2,554｜2026-12-16）
+7. SirilLM/siri-llm（JavaScript｜★ 2,645｜2026-12-16）
    中文简介：Siri 大模型：把 Siri 的通用问答和画图改成你自己的大模型
    https://github.com/SirilLM/siri-llm
 
-8. erkamyaman/sleepytoken（Rust｜★ 2,469｜2026-12-08）
-   中文简介：在您睡觉时花费剩余的 AI 代币，将笔记中的想法转化为项目。
-   英文原文：Spends your leftover AI tokens while you sleep, turning the ideas in your notes into projects.
-   https://github.com/erkamyaman/sleepytoken
+8. nexu-io/opentv（TypeScript｜★ 2,252｜2026-12-14）
+   中文简介：🎬 Higgsfield 和 LibTV 的开源替代品——200 多个爆款短剧和动态漫画模板，提供一键式可再混编工作流。🤖 专为 20 多种编码代理（Claude Code、Codex、DeepSeek）打造，提供免费本地模型和成本仅为十分之一的模型。🌍 在 ReelShort、DramaBox、ShortMax、PineDrama、红果和 TikTok 上发布观看量达 100 万次、价值 10 万美元的剧情片。
+   英文原文：🎬 Open-source Higgsfield & LibTV alternative — 200+ viral short drama & motion comic templates with 1-click remixable workflows. 🤖 Built for 20+ coding agents (Claude Code, Codex, DeepSeek) with $0 local & 1/10-cost models. 🌍 Ship 1M-view & $100K dramas on ReelShort, DramaBox, ShortMax, PineDrama, 红果 & TikTok.
+   https://github.com/nexu-io/opentv
 
 完整榜单：https://github.com/trending?since=daily
