@@ -1,79 +1,94 @@
-GitHub 每日热点日报（2026-12-26）
+GitHub 每日热点日报（2026-12-27）
 
 一、GitHub 全站热门 Top 10
 
-1. ccch1mneyyy/dsh-Go（Dart｜★ 78,348｜今日 +2,375）
-   中文简介：dsh-go — DeepSeek Harness Claude Code Codex Antigravity等Agent装进口袋：手机本机运行，也能遥控你的电脑。
-   https://github.com/ccch1mneyyy/dsh-Go
+1. Thysrael/Horizon（Python｜★ 19,953｜今日 +1,276）
+   中文简介：📡 您专属的 AI 新闻雷达。生成英文和中文的每日简报。| 用 AI 构建你专属的新闻雷达
+   英文原文：📡 Your own AI-powered news radar. Generates daily briefings in English & Chinese. | 用 AI 构建你专属的新闻雷达
+   https://github.com/Thysrael/Horizon
 
-2. google-gemini/demolab（JavaScript｜★ 10,336｜今日 +870）
-   中文简介：Skills, prompts, and scripts used to build and reproduce Gemini model demos
-   https://github.com/google-gemini/demolab
+2. 0x0funky/agent-sprite-forge（Python｜★ 8,240｜今日 +512）
+   中文简介：代理技能可将请求转化为 2D 游戏艺术：角色、动作、地图，现在您可以在浏览器中玩整个游戏。
+   英文原文：Agent skills that turn a request into 2D game art: characters, moves, maps, and now whole games you can play in the browser.
+   https://github.com/0x0funky/agent-sprite-forge
 
-3. alibaba/open-code-review（Go｜★ 61,365｜今日 +469）
-   中文简介：Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.
-   https://github.com/alibaba/open-code-review
-
-4. mlflow/mlflow（Python｜★ 30,398｜今日 +69）
-   中文简介：The open source AI engineering platform for agents, LLMs, and ML models. MLflow enables teams of all sizes to debug, evaluate, monitor, and optimize production-quality AI applications while controlling costs and managing access to models and data.
-   https://github.com/mlflow/mlflow
-
-5. nextlevelbuilder/ui-ux-pro-max-skill（Python｜★ 172,040｜今日 +1,962）
-   中文简介：An AI skill that provides design intelligence for building professional UI/UX across multiple platforms.
+3. nextlevelbuilder/ui-ux-pro-max-skill（Python｜★ 173,285｜今日 +1,299）
+   中文简介：一种人工智能技能，为跨多个平台构建专业的 UI/UX 提供设计智能。
+   英文原文：An AI skill that provides design intelligence for building professional UI/UX across multiple platforms.
    https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 
-6. kalil0321/reverse-api-engineer（Python｜★ 11,862｜今日 +1,504）
-   中文简介：Reverse engineer any website into a typed API client. Works with Claude Code, Codex, Cursor and OpenCode.
+4. google/or-tools（C++｜★ 15,473｜今日 +207）
+   中文简介：谷歌的运筹学工具：
+   英文原文：Google's Operations Research tools:
+   https://github.com/google/or-tools
+
+5. kalil0321/reverse-api-engineer（Python｜★ 13,247｜今日 +1,380）
+   中文简介：将任何网站逆向工程转换为类型化 API 客户端。适用于 Claude Code、Codex、Cursor 和 OpenCode。
+   英文原文：Reverse engineer any website into a typed API client. Works with Claude Code, Codex, Cursor and OpenCode.
    https://github.com/kalil0321/reverse-api-engineer
 
-7. Gamer92000/echo-dot-assist（C｜★ 3,847｜今日 +281）
-   中文简介：Turn Amazon Echos (Echo Dot 3, Echo Dot 2, Echo 2) into local Home Assistant voice satellites. Keeps Amazon's mic processing and wake word engine, replaces Alexa with a small C daemon speaking ESPHome or Wyoming. Multiroom music via Music Assistant, Bluetooth speaker and proxy, no cloud.
-   https://github.com/Gamer92000/echo-dot-assist
+6. anthropics/claude-code-action（TypeScript｜★ 11,083｜今日 +253）
+   https://github.com/anthropics/claude-code-action
 
-8. ccch1mneyyy/dsh-TUI（TypeScript｜★ 9,738｜今日 +83）
-   中文简介：DSH's officially top-recommended TUI plugin — high performance, low overhead, cute pixel whale, smooth mouse interaction. One-command install via npm. / DSH 官方首推的 TUI 插件，高性能低占用，可爱像素鲸鱼，流畅鼠标交互，npm 一键安装
-   https://github.com/ccch1mneyyy/dsh-TUI
+7. thesysdev/openui（TypeScript｜★ 26,985｜今日 +938）
+   中文简介：生成式 UI 的开放标准
+   英文原文：The Open Standard for Generative UI
+   https://github.com/thesysdev/openui
 
-9. pydantic/monty（Rust｜★ 10,303｜今日 +294）
-   中文简介：A secure Python sandbox, written in Rust, for code written by AI.
-   https://github.com/pydantic/monty
+8. alibaba/open-code-review（Go｜★ 61,998｜今日 +433）
+   中文简介：安全、快速、高效，经过阿里巴巴规模的实战考验。混合架构代码审查工具：确定性管道+LLM代理，精确的行级注释，内置多语言规则集（NPE，线程安全，XSS，SQL注入），兼容OpenAI和Anthropic。
+   英文原文：Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.
+   https://github.com/alibaba/open-code-review
 
-10. armanlife/arman-vpn-client（Go｜★ 2,599｜今日 +340）
-   中文简介：Unofficial Firefox VPN client for Android, Windows, macOS, and Linux. Works with your Mozilla account.
-   https://github.com/armanlife/arman-vpn-client
+9. google-gemini/demolab（JavaScript｜★ 10,905｜今日 +740）
+   中文简介：用于构建和重现 Gemini 模型演示的技能、提示和脚本
+   英文原文：Skills, prompts, and scripts used to build and reproduce Gemini model demos
+   https://github.com/google-gemini/demolab
+
+10. future-agi/future-agi（Python｜★ 6,628｜今日 +906）
+   中文简介：用于评估、观察和改进 LLM 和 AI 代理应用程序的开源端到端平台。追踪·评估·模拟·数据集·网关·护栏。可自行托管。阿帕奇2.0。
+   英文原文：Open-source, end-to-end platform for evaluating, observing, and improving LLM and AI agent applications. Tracing · Evals · Simulations · Datasets · Gateway · Guardrails. Self-hostable. Apache 2.0.
+   https://github.com/future-agi/future-agi
 
 二、近期高热度 AI / 大模型 / Agent 新星
 
-1. walidboulanouar/freefall（Python｜★ 43,837｜2026-12-15）
-   中文简介：The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.
+1. walidboulanouar/freefall（Python｜★ 44,776｜2026-12-15）
+   中文简介：OpenAI Skydive 的排名第一的开源替代品。说话，咔哒一声。适用于 macOS 的语音 + 屏幕代理，适用于任何型号。
+   英文原文：The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with any model.
    https://github.com/walidboulanouar/freefall
 
-2. lymvista/DeskDive（Rust｜★ 6,401｜2026-12-15）
-   中文简介：Native Rust alternative to OpenAI Skydive (<= 21 MiB) for Linux, macOS & Windows. <6 ms capture, instant takeover, zero telemetry, any model + MCP.
+2. lymvista/DeskDive（Rust｜★ 6,572｜2026-12-15）
+   中文简介：适用于 Linux、macOS 和 Windows 的 OpenAI Skydive (<= 21 MiB) 的本机 Rust 替代品。 <6 毫秒捕获、即时接管、零遥测、任何型号 + MCP。
+   英文原文：Native Rust alternative to OpenAI Skydive (<= 21 MiB) for Linux, macOS & Windows. <6 ms capture, instant takeover, zero telemetry, any model + MCP.
    https://github.com/lymvista/DeskDive
 
-3. yetone/alma（Go｜★ 5,391｜2026-12-24）
-   中文简介：AI agent harness and the GUI client for herdr on macOS, Windows, Linux, iPhone and Android
+3. yetone/alma（Go｜★ 6,315｜2026-12-24）
+   中文简介：AI 代理工具和适用于 macOS、Windows、Linux、iPhone 和 Android 上的 herdr 的 GUI 客户端
+   英文原文：AI agent harness and the GUI client for herdr on macOS, Windows, Linux, iPhone and Android
    https://github.com/yetone/alma
 
-4. Bndrwe/bob（Python｜★ 4,152｜2026-12-18）
-   中文简介：A 3D modeling, lighting and rendering engine for AI agents. One small file, no dependencies.
+4. Bndrwe/bob（Python｜★ 4,295｜2026-12-18）
+   中文简介：适用于 AI 代理的 3D 建模、照明和渲染引擎。一个小文件，没有依赖关系。
+   英文原文：A 3D modeling, lighting and rendering engine for AI agents. One small file, no dependencies.
    https://github.com/Bndrwe/bob
 
-5. PycKamil/skyfall（Swift｜★ 2,967｜2026-12-19）
-   中文简介：A local-first macOS computer-use agent powered by Gemma and Apple Core AI. It understands your screen and proposes actions without sending data to the cloud.
+5. PycKamil/skyfall（Swift｜★ 3,096｜2026-12-19）
+   中文简介：由 Gemma 和 Apple Core AI 提供支持的本地优先 macOS 计算机使用代理。它可以理解您的屏幕并提出操作建议，而无需将数据发送到云端。
+   英文原文：A local-first macOS computer-use agent powered by Gemma and Apple Core AI. It understands your screen and proposes actions without sending data to the cloud.
    https://github.com/PycKamil/skyfall
 
-6. SirilLM/siri-llm（JavaScript｜★ 2,813｜2026-12-16）
+6. SirilLM/siri-llm（JavaScript｜★ 2,857｜2026-12-16）
    中文简介：Siri 大模型：把 Siri 的通用问答和画图改成你自己的大模型
    https://github.com/SirilLM/siri-llm
 
-7. cvhris144/uncensored-ai-photo-video-generators（Unknown｜★ 2,651｜2026-12-24）
-   中文简介：Completely uncensored AI image & video generator for adults (18+) with natural voice and text. Choose the best generator here: https://aicompaniondesk.com
-   https://github.com/cvhris144/uncensored-ai-photo-video-generators
-
-8. nexu-io/opentv（TypeScript｜★ 2,579｜2026-12-14）
-   中文简介：🎬 Open-source Higgsfield & LibTV alternative — 200+ viral short drama & motion comic templates with 1-click remixable workflows. 🤖 Built for 20+ coding agents (Claude Code, Codex, DeepSeek) with $0 local & 1/10-cost models. 🌍 Ship 1M-view & $100K dramas on ReelShort, DramaBox, ShortMax, PineDrama, 红果 & TikTok.
+7. nexu-io/opentv（TypeScript｜★ 2,668｜2026-12-14）
+   中文简介：🎬 开源 Higgsfield 和 LibTV 替代方案 — 200 多个病毒式短剧和动态漫画模板，具有一键可重新混合的工作流程。 🤖 专为 20 多个编码代理（Claude Code、Codex、DeepSeek）而构建，具有 0 美元本地和 1/10 成本模型。 🌍 在 ReelShort、DramaBox、ShortMax、PineDrama、红果和 TikTok 上发布 100 万次观看和 10 万美元的电视剧。
+   英文原文：🎬 Open-source Higgsfield & LibTV alternative — 200+ viral short drama & motion comic templates with 1-click remixable workflows. 🤖 Built for 20+ coding agents (Claude Code, Codex, DeepSeek) with $0 local & 1/10-cost models. 🌍 Ship 1M-view & $100K dramas on ReelShort, DramaBox, ShortMax, PineDrama, 红果 & TikTok.
    https://github.com/nexu-io/opentv
+
+8. TiElixir/blender-anything（Python｜★ 2,481｜2026-12-16）
+   中文简介：在手机上拍摄一个地方，然后将其以真实尺寸返回到 Blender 中。一种代理技能，首先测量并标记其猜测。
+   英文原文：Film a place on your phone, get it back in Blender at real size. An agent skill that measures first and labels its guesses.
+   https://github.com/TiElixir/blender-anything
 
 完整榜单：https://github.com/trending?since=daily
