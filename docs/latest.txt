@@ -1,96 +1,96 @@
-GitHub 每日热点日报（2027-01-01）
+GitHub 每日热点日报（2027-01-02）
 
 一、GitHub 全站热门 Top 10
 
-1. 0x0funky/agent-sprite-forge（Python｜★ 16,213｜今日 +1,260）
-   中文简介：代理技能可将请求转化为 2D 游戏艺术：角色、动作、地图，现在您可以在浏览器中玩整个游戏。
-   英文原文：Agent skills that turn a request into 2D game art: characters, moves, maps, and now whole games you can play in the browser.
-   https://github.com/0x0funky/agent-sprite-forge
-
-2. mattpocock/skills（Shell｜★ 363,866｜今日 +1,489）
-   中文简介：真正工程师的技能。直接来自我的 .agents 目录。
-   英文原文：Skills for Real Engineers. Straight from my .agents directory.
-   https://github.com/mattpocock/skills
-
-3. KeygraphHQ/shannon（TypeScript｜★ 56,118｜今日 +207）
-   中文简介：Shannon 是一位针对 Web 应用程序和 API 的 AI 渗透测试人员。它会分析您的源代码，识别攻击向量，并执行真正的漏洞利用，以在漏洞到达生产环境之前证明它们。
-   英文原文：Shannon is an AI pentester for web applications and APIs. It analyzes your source code, identifies attack vectors, and executes real exploits to prove vulnerabilities before they reach production.
-   https://github.com/KeygraphHQ/shannon
-
-4. opendatalab/MinerU（Python｜★ 90,783｜今日 +968）
-   中文简介：将 PDF 和 Office 文档等复杂文档转换为适合您的 Agentic 工作流程的 LLM 就绪 Markdown/JSON。
-   英文原文：Transforms complex documents like PDFs and Office docs into LLM-ready markdown/JSON for your Agentic workflows.
-   https://github.com/opendatalab/MinerU
-
-5. soxoj/maigret（Python｜★ 43,147｜今日 +152）
-   中文简介：🕵️‍♂️ 从 30K 个网站按用户名收集某人的档案
-   英文原文：🕵️‍♂️ Collect a dossier on a person by username from 30K websites
-   https://github.com/soxoj/maigret
-
-6. firecrawl/firecrawl（TypeScript｜★ 227,614｜今日 +1,189）
-   中文简介：Firecrawl 是让您的座席变得更聪明的知识基础设施。它将您的代理连接到网络以及我们的图书馆 Alexandria。
-   英文原文：Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.
-   https://github.com/firecrawl/firecrawl
-
-7. shinyobjectz/raea（TypeScript｜★ 9,883｜今日 +318）
-   中文简介：渲染任何引擎：告诉你的人工智能要做什么。 TypeScript 中的视频、动态图形、3D 和游戏，以及 Solid 和 Three.js，在您自己的 GPU 上渲染。 macOS、Linux 和 Windows。
-   英文原文：Render Anything Engine: tell your AI what to make. Videos, motion graphics, 3D and games in TypeScript, with Solid and Three.js, rendered on your own GPU. macOS, Linux and Windows.
-   https://github.com/shinyobjectz/raea
-
-8. hatchet-dev/hatchet（Go｜★ 8,851｜今日 +35）
-   中文简介：🪓 用于后台任务、AI 代理和持久工作流程的编排引擎
-   英文原文：🪓 An orchestration engine for background tasks, AI agents, and durable workflows
-   https://github.com/hatchet-dev/hatchet
-
-9. bytedance/deer-flow（Python｜★ 88,430｜今日 +376）
-   中文简介：一个开源的长期 SuperAgent 工具，用于研究、编码和创建。借助沙箱、内存、工具、技能、子代理和消息网关，它可以处理可能需要几分钟到几小时的不同级别的任务。
-   英文原文：An open-source long-horizon SuperAgent harness that researches, codes, and creates. With the help of sandboxes, memories, tools, skill, subagents and message gateway, it handles different levels of tasks that could take minutes to hours.
-   https://github.com/bytedance/deer-flow
-
-10. physicsdolphin/nv-uefi-unlocker（Rust｜★ 8,129｜今日 +1,774）
-   中文简介：适用于 Windows Linux Hackintosh 和所有 EFI 可启动系统 (Rust) 的 UEFI 预驱动程序 NVIDIA GPU 解锁器（SS+rebar+GPC/TPC 等）：SEC2 洗涤器 -> FWSEC/WPR2 -> 签名启动器 -> 通用任意 PLM 攻击 falcgen 有效负载。在大多数 RTX 20 30 40 和 GTX 16 系列上经过验证。
+1. physicsdolphin/nv-uefi-unlocker（Rust｜★ 10,035｜今日 +1,564）
+   中文简介：适用于 Windows、Linux、Hackintosh 和所有可 EFI 引导系统的 UEFI 预驱动 NVIDIA GPU 解锁器（SS+rebar+GPC/TPC 等）（Rust）：SEC2 清洗器 -> FWSEC/WPR2 -> 签名引导器 -> 通用任意 PLM 攻击 falcgen 负载。已在大多数 RTX 20、30、40 和 GTX 16 系列上验证。
    英文原文：UEFI pre-driver NVIDIA GPU unlocker ( SS+rebar+GPC/TPC etc.) for Windows Linux Hackintosh and all EFI-bootable system (Rust): SEC2 scrubber -> FWSEC/WPR2 -> signed Booter -> general-purpose arbitrary-PLM-attack falcgen-payload. Verified on most RTX 20 30 40 & GTX 16 Series.
    https://github.com/physicsdolphin/nv-uefi-unlocker
 
+2. mattpocock/skills（Shell｜★ 365,232｜今日 +1,051）
+   中文简介：真正工程师的技能。直接来自我的.agents目录。
+   英文原文：Skills for Real Engineers. Straight from my .agents directory.
+   https://github.com/mattpocock/skills
+
+3. firecrawl/firecrawl（TypeScript｜★ 228,628｜今日 +909）
+   中文简介：Firecrawl 是一种知识基础设施，旨在让您的代理更智能。它将您的代理连接到网络，并连接到我们的全方位图书馆Alexandria。
+   英文原文：Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.
+   https://github.com/firecrawl/firecrawl
+
+4. t8y2/motty（Go｜★ 7,098｜今日 +124）
+   中文简介：在一个原生窗口中提供 SSH、SFTP、端口转发、VNC/RDP、AI 助手和 MCP — Viva 上的 Go 桌面应用，无需 Webview。还可以通过 Docker 在浏览器中运行。
+   英文原文：SSH, SFTP, port forwarding, VNC/RDP, AI assistant and MCP in one native window — Go desktop app on Viva, no webview. Also runs in a browser via Docker.
+   https://github.com/t8y2/motty
+
+5. AlexsJones/llmfit（Rust｜★ 42,583｜今日 +45）
+   中文简介：数百种模型和提供商。一个命令即可找到在您的硬件上运行的内容。
+   英文原文：Hundreds of models & providers. One command to find what runs on your hardware.
+   https://github.com/AlexsJones/llmfit
+
+6. OpenBMB/MiniCPM-o（Python｜★ 28,445｜今日 +362）
+   中文简介：在思考和行动的同时，看、听和说。
+   英文原文：See, listen, and speak while thinking and acting.
+   https://github.com/OpenBMB/MiniCPM-o
+
+7. KeygraphHQ/shannon（TypeScript｜★ 56,575｜今日 +444）
+   中文简介：Shannon是一款用于Web应用程序和API的AI渗透测试工具。它会分析您的源代码，识别攻击向量，并执行真实的漏洞利用，以便在漏洞进入生产环境之前证明其存在。
+   英文原文：Shannon is an AI pentester for web applications and APIs. It analyzes your source code, identifies attack vectors, and executes real exploits to prove vulnerabilities before they reach production.
+   https://github.com/KeygraphHQ/shannon
+
+8. soxoj/maigret（Python｜★ 43,957｜今日 +684）
+   中文简介：🕵️‍♂️ 从 3 万个网站上按用户名收集某人的档案
+   英文原文：🕵️‍♂️ Collect a dossier on a person by username from 30K websites
+   https://github.com/soxoj/maigret
+
+9. google/osv-scanner（Go｜★ 12,742｜今日 +144）
+   中文简介：用Go编写的漏洞扫描器，使用https://osv.dev提供的数据
+   英文原文：Vulnerability scanner written in Go which uses the data provided by https://osv.dev
+   https://github.com/google/osv-scanner
+
+10. LadybirdBrowser/ladybird（Rust｜★ 73,714｜今日 +161）
+   中文简介：真正独立的网络浏览器
+   英文原文：Truly independent web browser
+   https://github.com/LadybirdBrowser/ladybird
+
 二、近期高热度 AI / 大模型 / Agent 新星
 
-1. the-shop/mitnc（Unknown｜★ 26,702｜2026-12-19）
-   中文简介：MIT + 无捕获许可证 (MITNC-1.1)：MIT 风格的许可许可证，不包括施加不对称 AI 研究限制或 VIP 门控的受控群体
+1. the-shop/mitnc（Unknown｜★ 26,823｜2026-12-19）
+   中文简介：MIT + 无采集许可（MITNC-1.1）：MIT 式宽松许可，不包括施加不对称 AI 研究限制或 VIP 门禁的受控群体
    英文原文：MIT + No Capture License (MITNC-1.1): MIT-style permissive license excluding Controlled Groups that impose asymmetric AI research restrictions or VIP gating
    https://github.com/the-shop/mitnc
 
-2. yetone/alma（Go｜★ 8,516｜2026-12-24）
-   中文简介：AI 代理工具和适用于 macOS、Windows、Linux、iPhone 和 Android 上的 herdr 的 GUI 客户端
+2. yetone/alma（Go｜★ 8,645｜2026-12-24）
+   中文简介：适用于 macOS、Windows、Linux、iPhone 和 Android 的 AI 代理工具和 herdr 的 GUI 客户端
    英文原文：AI agent harness and the GUI client for herdr on macOS, Windows, Linux, iPhone and Android
    https://github.com/yetone/alma
 
-3. context-dot-dev/blood-browser（JavaScript｜★ 6,008｜2026-12-25）
-   中文简介：一款用 Blood 从头开始​​编写的无头浏览器：HTML、Markdown、屏幕截图、Playwright、Puppeteer、Selenium 和 MCP 在一个文件中
+3. context-dot-dev/blood-browser（JavaScript｜★ 6,456｜2026-12-25）
+   中文简介：使用 Blood 从头开始编写的无头浏览器：HTML、Markdown、屏幕截图、Playwright、Puppeteer、Selenium 和 MCP 都在一个文件中
    英文原文：A headless browser written from scratch in Blood: HTML, Markdown, screenshots, Playwright, Puppeteer, Selenium and MCP in one file
    https://github.com/context-dot-dev/blood-browser
 
-4. Bndrwe/bob（Python｜★ 5,461｜2026-12-18）
-   中文简介：适用于 AI 代理的 3D 建模、照明和渲染引擎。一个小文件，没有依赖关系。
-   英文原文：A 3D modeling, lighting and rendering engine for AI agents. One small file, no dependencies.
-   https://github.com/Bndrwe/bob
-
-5. DeadInternetStudios/wet-pixels（Python｜★ 4,313｜2026-12-30）
-   中文简介：像素艺术，解决了。具有动态照明。适用于任何游戏引擎的 AI 代理技能和 Python 工具包，具有 Godot 中的实时 3D 光照和天气。
+4. DeadInternetStudios/wet-pixels（Python｜★ 5,544｜2026-12-30）
+   中文简介：像素艺术，问题已解决。采用动态光照。适用于任何游戏引擎的 AI 代理技能和 Python 工具包，在 Godot 中提供实时 3D 光照和天气。
    英文原文：Pixel art, solved. With dynamic lighting. An AI agent skill and Python toolkit for any game engine, with real-time 3D lighting and weather in Godot.
    https://github.com/DeadInternetStudios/wet-pixels
 
-6. PycKamil/skyfall（Swift｜★ 3,445｜2026-12-19）
-   中文简介：由 Gemma 和 Apple Core AI 提供支持的本地优先 macOS 计算机使用代理。它可以理解您的屏幕并提出操作建议，而无需将数据发送到云端。
+5. PycKamil/skyfall（Swift｜★ 3,478｜2026-12-19）
+   中文简介：一款由Gemma和Apple Core AI驱动的本地优先macOS电脑使用代理。它能理解您的屏幕内容，并提出操作建议，而无需将数据发送到云端。
    英文原文：A local-first macOS computer-use agent powered by Gemma and Apple Core AI. It understands your screen and proposes actions without sending data to the cloud.
    https://github.com/PycKamil/skyfall
 
-7. pingdotgg/t3os（Python｜★ 2,210｜2026-12-21）
-   中文简介：适合您的代理的操作系统。相当马虎。早期阿尔法。当心。
+6. colombo-77/Trapman（JavaScript｜★ 2,681｜2026-12-28）
+   中文简介：针对 AI 攻击代理的无限蜜罐迷宫
+   英文原文：Endless honeypot maze for AI attack agents
+   https://github.com/colombo-77/Trapman
+
+7. pingdotgg/t3os（Python｜★ 2,398｜2026-12-21）
+   中文简介：专为您的客服代表打造的操作系统。相当粗糙。早期内测版。请小心使用。
    英文原文：An OS for your agents. Pretty sloppy. Early alpha. Be careful.
    https://github.com/pingdotgg/t3os
 
-8. thom-heinrich/piratecontextprotocol（Python｜★ 2,192｜2026-12-20）
-   中文简介：新版本：Freebotter - 为您的免费聊天机器人提供其他付费功能：终端、屏幕共享、inf。上传、内存等等。基于 PCP：您只需一个链接即可将您的 LLM 连接到您控制的任何内容。这就是 PCP（海盗上下文协议）背后的前提。由汤姆·海因里希创建。
+8. thom-heinrich/piratecontextprotocol（Python｜★ 2,271｜2026-12-20）
+   中文简介：新版本：Freebotter - 为您的免费聊天机器人提供其他付费功能：终端、屏幕共享、无限 上传、记忆等众多功能。基于PCP：您只需一个链接，即可将您的LLM连接到您控制的任何内容。这就是PCP（海盗上下文协议）背后的前提。由Thom Heinrich创建。
    英文原文：New Release: Freebotter - give your free Chatbot features other pay for: Terminal, Screenshare, inf. Uploads, Memory and much more. Based on PCP: A link is all you need to connect your LLM to anything you control. That's the premise behind PCP (Pirate Context Protocol). Created by Thom Heinrich.
    https://github.com/thom-heinrich/piratecontextprotocol
 
